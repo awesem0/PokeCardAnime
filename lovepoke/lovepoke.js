@@ -585,15 +585,46 @@
     });
   }
 
+  const SUBMIT_WAIT_LINES = [
+    "Uploading your photo…",
+    "Working on your card…",
+    "Nearly there…",
+    "Hang tight, almost done…"
+  ];
+
+  function startSubmitWait(status) {
+    let index = 0;
+    const paint = () => {
+      status.textContent = "";
+      const wrap = document.createElement("span");
+      wrap.className = "submit-wait";
+      const spinner = document.createElement("span");
+      spinner.className = "submit-spinner";
+      spinner.setAttribute("aria-hidden", "true");
+      const label = document.createElement("span");
+      label.textContent = SUBMIT_WAIT_LINES[index];
+      wrap.append(spinner, label);
+      status.appendChild(wrap);
+    };
+    paint();
+    const timer = setInterval(() => {
+      if (index < SUBMIT_WAIT_LINES.length - 1) index += 1;
+      else index = index === SUBMIT_WAIT_LINES.length - 1 ? SUBMIT_WAIT_LINES.length - 2 : SUBMIT_WAIT_LINES.length - 1;
+      paint();
+    }, 10000);
+    return () => clearInterval(timer);
+  }
+
   async function submitOrder() {
     const status = document.getElementById("submitStatus");
     const btn = document.getElementById("submitBtn");
+    if (btn.disabled) return;
     if (!state.image || state.usingSample) {
       status.textContent = "Please upload a photo.";
       return;
     }
     btn.disabled = true;
-    status.textContent = "Submitting…";
+    const stopWait = startSubmitWait(status);
     const params = new URLSearchParams(location.search);
     const isTest = params.get("test") === "1" || /test/i.test(state.text.title);
     const testFlag = makeOrderRef(isTest);
@@ -616,6 +647,7 @@
       if (result.status !== "success") {
         throw new Error(result.message || "Submit failed");
       }
+      stopWait();
       const shownRef = result.orderRef;
       if (!shownRef) {
         status.textContent = "Saved. The short order code needs the Apps Script redeploy before it can be shown.";
@@ -629,8 +661,10 @@
         : "Saved. Use the order reference in your Etsy message.";
       window.__lastSubmit = { orderRef: shownRef, result, payloadSummary: { filename: payload.filename, productType: payload.productType } };
     } catch (err) {
+      stopWait();
       status.textContent = "Please re-select your photo and try again";
     } finally {
+      stopWait();
       btn.disabled = false;
     }
   }
