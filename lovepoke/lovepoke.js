@@ -659,6 +659,23 @@
       const ref = document.getElementById("orderRef").textContent;
       try { await navigator.clipboard.writeText(ref); } catch (e) {}
     });
+    bindPinnedPreview();
+  }
+
+  function bindPinnedPreview() {
+    const pane = document.querySelector(".preview-pane");
+    const sync = () => {
+      const mobile = window.innerWidth < 860;
+      if (!mobile) {
+        document.body.classList.remove("preview-pinned");
+        return;
+      }
+      const pinned = window.scrollY > 24 && pane.getBoundingClientRect().top <= 1;
+      document.body.classList.toggle("preview-pinned", pinned);
+    };
+    window.addEventListener("scroll", sync, { passive: true });
+    window.addEventListener("resize", sync);
+    sync();
   }
 
   window.LovePokeGold = { render, state, exportCropBlob, buildPayload, ZONES, DEFAULTS };

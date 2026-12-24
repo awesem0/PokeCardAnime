@@ -76,11 +76,15 @@ h1 {
   padding: 0 12px;
 }
 
-.preview-pane { order: -1; }
-.preview-stick {
+.preview-pane {
+  order: -1;
   position: sticky;
   top: 0;
-  z-index: 5;
+  z-index: 8;
+  background: var(--paper);
+  padding-top: env(safe-area-inset-top);
+}
+.preview-stick {
   background: var(--paper);
   padding: 8px 0 10px;
 }
@@ -92,6 +96,7 @@ h1 {
   touch-action: none;
   border-radius: 18px;
   background: transparent;
+  transition: width 0.28s ease, height 0.28s ease;
 }
 .hint { text-align: center; margin: 8px 12px 0; }
 .zoom-label {
@@ -102,7 +107,31 @@ h1 {
   margin: 8px auto 0;
   font-size: 0.9rem;
 }
-.zoom-label input { flex: 1; }
+.zoom-label input { flex: 1; min-height: 28px; }
+
+body.preview-pinned .preview-pane {
+  box-shadow: 0 10px 18px rgba(42, 33, 24, 0.1);
+}
+body.preview-pinned .preview-stick { padding: 6px 0 8px; }
+body.preview-pinned .preview-hint { display: none; }
+body.preview-pinned #cardCanvas {
+  width: auto;
+  height: 42vh;
+  max-height: 42vh;
+  max-width: min(78vw, 280px);
+}
+body.preview-pinned .zoom-label {
+  margin-top: 6px;
+  max-width: min(78vw, 280px);
+}
+body.preview-pinned .controls select,
+body.preview-pinned .controls input,
+body.preview-pinned .controls textarea,
+body.preview-pinned .controls button,
+body.preview-pinned .swatch,
+body.preview-pinned .file-btn {
+  scroll-margin-top: 48vh;
+}
 
 .controls { display: grid; gap: 12px; }
 .block {
@@ -219,11 +248,26 @@ h1 {
 @media (min-width: 860px) {
   .layout {
     grid-template-columns: 380px 1fr;
-    align-items: start;
+    align-items: stretch;
     padding: 8px 20px 24px;
   }
-  .preview-stick { top: 12px; }
-  #cardCanvas { width: 340px; }
+  .preview-pane {
+    position: static;
+    padding-top: 0;
+    box-shadow: none;
+  }
+  .preview-stick {
+    position: sticky;
+    top: 12px;
+  }
+  #cardCanvas { width: 340px; height: auto; max-height: none; }
+  body.preview-pinned #cardCanvas {
+    width: 340px;
+    height: auto;
+    max-height: none;
+    max-width: none;
+  }
+  body.preview-pinned .preview-hint { display: block; }
   .submit-block { position: static; }
   .swatches { grid-template-columns: repeat(4, 1fr); }
 }
