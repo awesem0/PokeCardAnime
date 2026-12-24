@@ -147,7 +147,7 @@ h1 {
     top: 0;
     left: 0;
     right: 0;
-    height: 50svh;
+    height: 61svh;
     z-index: 10;
     overflow: hidden;
     background: var(--paper);
@@ -161,13 +161,18 @@ h1 {
     padding: 6px 12px 8px;
   }
   .card-stack {
-    height: calc(50svh - 52px);
+    height: calc((50svh - 52px) * 1.2);
     width: auto;
-    max-width: 78vw;
+    max-width: 86vw;
+    margin-top: 18px;
+    transform: translateX(-42px);
+  }
+  .rear-card {
+    transform: translate(18%, 2%) rotate(8deg);
   }
   .controls {
-    margin-top: 50svh;
-    height: 50svh;
+    margin-top: 61svh;
+    height: 39svh;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
     padding: 10px 12px 24px;
