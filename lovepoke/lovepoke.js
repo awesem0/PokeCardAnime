@@ -29,34 +29,116 @@
   };
 
   const SAMPLES = {
-    title: ["Forever Love", "Soulmates", "My Always", "Two Hearts", "Us, Always"],
+    title: [
+      "Forever Love", "Soulmates", "My Person", "Better Together", "Partners in Crime",
+      "Endgame", "My Always", "Two Hearts", "Us, Always", "True Love",
+      "Lovebirds", "One and Only", "Sweet on You", "Chosen You", "Heart to Heart"
+    ],
     hp: ["2027", "2026", "2025", "10", "25"],
-    inset_line1: ["Happy Valentine's Day", "Merry Christmas, my love", "Happy Anniversary", "Happy Birthday, darling", "To the one I adore"],
-    inset_line2: ["For my favourite person", "You are my home", "Still choosing you", "My favourite hello", "Love you endlessly"],
-    ability_title: ["Our Love Story", "Heartfelt Promise", "Quiet Forever", "Christmas Magic", "Birthday Wish"],
+    inset_line1: [
+      "Happy Valentine's Day", "Be mine today", "Happy Anniversary", "To the one I adore",
+      "Our first Valentine's", "Still falling for you", "Love you, always", "Date night forever",
+      "My favourite hello", "Just you and me"
+    ],
+    inset_line2: [
+      "For my favourite person", "You are my home", "Still choosing you", "My favourite hello",
+      "Love you endlessly", "My happy place", "Just you and me", "Forever my plus-one",
+      "Lucky to love you", "Always on my mind"
+    ],
+    ability_title: [
+      "Our Love Story", "Heartfelt Promise", "Quiet Forever", "Valentine Magic",
+      "Sweet Devotion", "Lucky in Love", "Perfect Match", "Growing Together",
+      "Little Things", "Always Us"
+    ],
     ability_text: [
       "You're my favourite adventure, my calm, my everything. Here's to us, growing, laughing and loving endlessly.",
-      "Roses fade, but the way you love me stays. Happy Valentine's Day, my heart.",
-      "Another year of us, and I would choose you in every lifetime.",
-      "Under the winter lights I found my forever. Merry Christmas, my love.",
-      "Today the world celebrates you. I celebrate you every day."
+      "Roses are red, my heart is true. I fall for you in all I do.",
+      "You stole my heart, then stole a fry. I'd share my snacks, and that is why.",
+      "Another year of us, my dear. I'd choose you now and every year.",
+      "Your laugh is my favourite sound. With you, my feet stay on the ground.",
+      "From first hello to forever more, you're the love I'm thankful for.",
+      "Coffee, chaos, and your hand in mine. That's my favourite kind of time.",
+      "If loving you were a job I'd keep, I'd never need a wink of sleep."
     ],
-    attack_title: ["Sweet Moments", "Always You", "Soft Forever", "Starlit Vow", "Morning Light"],
+    attack_title: [
+      "Sweet Moments", "Always You", "Soft Forever", "Starlit Vow",
+      "Morning Light", "Hand in Hand", "Our Happy Place", "Little Sparks",
+      "Forever Us", "Kindred Hearts"
+    ],
     attack_text: [
       "Every ordinary day turns to magic with you. Grateful for today and all the tomorrows ahead.",
-      "If I had a flower for every time I thought of you, I could walk through my garden forever.",
       "You are my today and all of my tomorrows.",
       "In your arms I found the place my heart was looking for.",
-      "Merry Christmas to the love that makes every season feel like home."
+      "If loving you were easy, everyone would do it. Lucky me, I get to.",
+      "You make the ordinary feel like a love song I never want to end.",
+      "Hold my hand through every season. You're my always, for every reason.",
+      "I'd choose your laugh, your mess, your heart. With you, I never want to part.",
+      "New love or old, the feeling's true. My favourite place is next to you."
     ],
     message: [
       "Happy Valentine's Day, my irreplaceable",
-      "Merry Christmas, my favourite person",
+      "Forever yours, today and always",
       "Happy anniversary, still yours",
-      "Happy birthday, my love",
-      "Forever yours, today and always"
+      "Be my Valentine, always",
+      "Love you more each day",
+      "Yours, now and always",
+      "My person, my forever",
+      "Still choosing you, always"
     ]
   };
+
+  const VALENTINE_SETS = [
+    {
+      title: "Soulmates",
+      inset_line1: "Happy Valentine's Day",
+      inset_line2: "For my favourite person",
+      ability_title: "Our Love Story",
+      ability_text: "Roses are red, my heart is true. I fall for you in all I do.",
+      attack_title: "Sweet Moments",
+      attack_text: "You are my today and all of my tomorrows.",
+      message: "Happy Valentine's Day, my irreplaceable"
+    },
+    {
+      title: "Partners in Crime",
+      inset_line1: "Be mine today",
+      inset_line2: "Forever my plus-one",
+      ability_title: "Lucky in Love",
+      ability_text: "You stole my heart, then stole a fry. I'd share my snacks, and that is why.",
+      attack_title: "Little Sparks",
+      attack_text: "If loving you were easy, everyone would do it. Lucky me, I get to.",
+      message: "My person, my forever"
+    },
+    {
+      title: "Better Together",
+      inset_line1: "Happy Anniversary",
+      inset_line2: "Still choosing you",
+      ability_title: "Growing Together",
+      ability_text: "Another year of us, my dear. I'd choose you now and every year.",
+      attack_title: "Hand in Hand",
+      attack_text: "Hold my hand through every season. You're my always, for every reason.",
+      message: "Happy anniversary, still yours"
+    },
+    {
+      title: "My Person",
+      inset_line1: "Our first Valentine's",
+      inset_line2: "My favourite hello",
+      ability_title: "Perfect Match",
+      ability_text: "From first hello to forever more, you're the love I'm thankful for.",
+      attack_title: "Our Happy Place",
+      attack_text: "New love or old, the feeling's true. My favourite place is next to you.",
+      message: "Be my Valentine, always"
+    },
+    {
+      title: "Endgame",
+      inset_line1: "Still falling for you",
+      inset_line2: "You are my home",
+      ability_title: "Valentine Magic",
+      ability_text: "Your laugh is my favourite sound. With you, my feet stay on the ground.",
+      attack_title: "Always You",
+      attack_text: "I'd choose your laugh, your mess, your heart. With you, I never want to part.",
+      message: "Forever yours, today and always"
+    }
+  ];
 
   const BORDERS = [
     { id: "gold", label: "Gold", color: [206, 155, 45] },
@@ -563,21 +645,20 @@
         : document.createElement("input");
       input.id = "input-" + key;
       input.value = state.text[key];
-      input.hidden = select.value !== WRITE_OWN;
       select.addEventListener("change", () => {
         state.choice[key] = select.value;
         if (select.value === WRITE_OWN) {
-          input.hidden = false;
           input.focus();
-        } else {
-          input.hidden = true;
-          state.text[key] = select.value;
-          input.value = select.value;
-          scheduleRender();
+          return;
         }
+        state.text[key] = select.value;
+        input.value = select.value;
+        scheduleRender();
       });
       input.addEventListener("input", () => {
         state.text[key] = input.value;
+        state.choice[key] = SAMPLES[key].includes(input.value) ? input.value : WRITE_OWN;
+        select.value = state.choice[key];
         scheduleRender();
       });
       wrap.append(label, select, input);
@@ -848,6 +929,18 @@
     bindCanvas();
     render();
 
+    document.getElementById("surpriseMe").addEventListener("click", () => {
+      const pick = VALENTINE_SETS[Math.floor(Math.random() * VALENTINE_SETS.length)];
+      Object.keys(pick).forEach((key) => {
+        state.text[key] = pick[key];
+        state.choice[key] = pick[key];
+        const input = document.getElementById("input-" + key);
+        const select = document.getElementById("select-" + key);
+        if (input) input.value = pick[key];
+        if (select) select.value = SAMPLES[key].includes(pick[key]) ? pick[key] : WRITE_OWN;
+      });
+      scheduleRender();
+    });
     document.getElementById("resetCrop").addEventListener("click", () => {
       if (state.image) coverFit(state.image);
       scheduleRender();

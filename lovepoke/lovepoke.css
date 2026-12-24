@@ -252,6 +252,7 @@ h1 {
   background: white;
   color: var(--ink);
 }
+#surpriseMe { margin: 0 0 12px; }
 #photoInput { display: none; }
 
 .swatch-group {
