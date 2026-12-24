@@ -158,9 +158,44 @@
     state.scale = scale;
     state.tx = 0;
     state.ty = 0;
-    document.getElementById("zoomRange").min = String(scale);
-    document.getElementById("zoomRange").max = String(scale * 3);
-    document.getElementById("zoomRange").value = String(scale);
+  }
+
+  let hintTimer = 0;
+  let hintFadeTimer = 0;
+
+  function cropHintCopy() {
+    const coarse = window.matchMedia("(pointer: coarse)").matches;
+    const touchNarrow = window.matchMedia("(hover: none) and (max-width: 859px)").matches;
+    return coarse || touchNarrow ? "Drag to move · Pinch to zoom" : "Drag to move · Scroll to zoom";
+  }
+
+  function hideCropHint(immediate) {
+    const hint = document.getElementById("cropHint");
+    if (!hint || hint.hidden) return;
+    clearTimeout(hintTimer);
+    clearTimeout(hintFadeTimer);
+    if (immediate) {
+      hint.hidden = true;
+      hint.classList.remove("is-fading");
+      return;
+    }
+    hint.classList.add("is-fading");
+    hintFadeTimer = setTimeout(() => {
+      hint.hidden = true;
+      hint.classList.remove("is-fading");
+    }, 450);
+  }
+
+  function showCropHint() {
+    const hint = document.getElementById("cropHint");
+    const label = document.getElementById("cropHintText");
+    if (!hint || !label) return;
+    clearTimeout(hintTimer);
+    clearTimeout(hintFadeTimer);
+    label.textContent = cropHintCopy();
+    hint.hidden = false;
+    hint.classList.remove("is-fading");
+    hintTimer = setTimeout(() => hideCropHint(false), 3600);
   }
 
   function drawArt(target) {
@@ -580,6 +615,7 @@
 
   function bindCanvas() {
     canvas.addEventListener("pointerdown", (event) => {
+      hideCropHint(false);
       canvas.setPointerCapture(event.pointerId);
       state.pointers.set(event.pointerId, canvasPoint(event));
       if (state.pointers.size === 1) {
@@ -601,7 +637,6 @@
         const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
         if (state.pinchStart > 0) {
           state.scale = Math.max(state.minScale, Math.min(state.minScale * 3, state.pinchScale * (dist / state.pinchStart)));
-          document.getElementById("zoomRange").value = String(state.scale);
           clampPan();
           scheduleRender();
         }
@@ -624,9 +659,9 @@
     canvas.addEventListener("pointercancel", endPointer);
     canvas.addEventListener("wheel", (event) => {
       event.preventDefault();
+      hideCropHint(false);
       const next = state.scale * (event.deltaY < 0 ? 1.05 : 0.95);
       state.scale = Math.max(state.minScale, Math.min(state.minScale * 3, next));
-      document.getElementById("zoomRange").value = String(state.scale);
       clampPan();
       scheduleRender();
     }, { passive: false });
@@ -662,11 +697,6 @@
     bindCanvas();
     render();
 
-    document.getElementById("zoomRange").addEventListener("input", (event) => {
-      state.scale = Number(event.target.value);
-      clampPan();
-      scheduleRender();
-    });
     document.getElementById("resetCrop").addEventListener("click", () => {
       if (state.image) coverFit(state.image);
       scheduleRender();
@@ -680,7 +710,8 @@
       state.originalFile = file;
       state.usingSample = false;
       coverFit(img);
-      document.getElementById("photoStatus").textContent = "Photo loaded. Drag and zoom so the faces sit clear of the text boxes.";
+      document.getElementById("photoStatus").textContent = "Photo loaded. Drag to move and pinch or scroll to zoom, so the faces sit clear of the text boxes.";
+      showCropHint();
       scheduleRender();
     });
     document.getElementById("submitBtn").addEventListener("click", submitOrder);
