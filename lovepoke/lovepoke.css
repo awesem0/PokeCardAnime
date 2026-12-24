@@ -78,42 +78,41 @@ h1 {
 
 .preview-pane {
   order: -1;
-  position: relative;
   background: var(--paper);
 }
-.pin-sentinel {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 1px;
-  height: 1px;
-  pointer-events: none;
-}
-.preview-spacer { height: 0; }
 .preview-stick {
   background: var(--paper);
   padding: 8px 0 10px;
 }
-.preview-scale {
-  width: min(78vw, 320px);
-  margin: 0 auto;
-  transform-origin: top center;
-  will-change: transform;
-  transition: transform 0.2s ease;
+.card-stack {
+  position: relative;
+  width: min(72vw, 280px);
+  margin: 8px auto 0;
+  aspect-ratio: 637 / 1015;
+}
+.rear-card {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 14px;
+  z-index: 1;
+  pointer-events: none;
+  transform: translate(18%, -8%) rotate(8deg);
+  box-shadow: 8px 10px 18px rgba(20, 16, 12, 0.28);
 }
 #cardCanvas {
+  position: relative;
+  z-index: 2;
   display: block;
   width: 100%;
-  height: auto;
-  margin: 0 auto;
+  height: 100%;
   touch-action: none;
   border-radius: 18px;
   background: transparent;
 }
 .hint { text-align: center; margin: 8px 12px 0; }
-.preview-hint {
-  transition: opacity 0.2s ease;
-}
 .zoom-label {
   display: flex;
   align-items: center;
@@ -124,46 +123,55 @@ h1 {
 }
 .zoom-label input { flex: 1; min-height: 28px; }
 
-body.preview-pinned .preview-spacer {
-  height: var(--preview-full-h, 0px);
-}
-body.preview-pinned .preview-stick {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 9;
-  height: var(--preview-pin-h, 280px);
-  padding: calc(6px + env(safe-area-inset-top)) 0 8px;
-  overflow: hidden;
-  box-shadow: 0 10px 18px rgba(42, 33, 24, 0.1);
-  contain: layout paint;
-}
-body.preview-pinned .preview-scale {
-  height: var(--preview-card-pin-h, 240px);
-  overflow: hidden;
-}
-body.preview-pinned #cardCanvas {
-  transform: scale(var(--preview-scale, 1));
-  transform-origin: top center;
-  will-change: transform;
-}
-body.preview-pinned .preview-hint {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
-}
-body.preview-pinned .zoom-label {
-  margin-top: 6px;
-  max-width: min(78vw, 280px);
-}
-body.preview-pinned .controls select,
-body.preview-pinned .controls input,
-body.preview-pinned .controls textarea,
-body.preview-pinned .controls button,
-body.preview-pinned .swatch,
-body.preview-pinned .file-btn {
-  scroll-margin-top: var(--preview-pin-h, 280px);
+@media (max-width: 859px) {
+  html, body {
+    height: 100svh;
+    overflow: hidden;
+  }
+  body {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 0;
+  }
+  .top { display: none; }
+  .layout {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    gap: 0;
+  }
+  .preview-pane {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 50svh;
+    z-index: 10;
+    overflow: hidden;
+    background: var(--paper);
+    padding-top: env(safe-area-inset-top);
+  }
+  .preview-stick {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 6px 12px 8px;
+  }
+  .card-stack {
+    height: calc(50svh - 52px);
+    width: auto;
+    max-width: 78vw;
+  }
+  .controls {
+    margin-top: 50svh;
+    height: 50svh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 10px 12px 24px;
+  }
 }
 
 .controls { display: grid; gap: 12px; }
@@ -301,25 +309,8 @@ body.preview-pinned .file-btn {
     position: sticky;
     top: 12px;
   }
-  .preview-scale { width: 340px; }
-  #cardCanvas { width: 100%; height: auto; }
-  body.preview-pinned .preview-spacer { height: 0; }
-  body.preview-pinned .preview-stick {
-    position: sticky;
-    height: auto;
-    overflow: visible;
-    box-shadow: none;
-  }
-  body.preview-pinned .preview-scale {
-    height: auto;
-    overflow: visible;
-    transform: none;
-  }
-  body.preview-pinned .preview-hint {
-    position: static;
-    opacity: 1;
-    pointer-events: auto;
-  }
+  .card-stack { width: 300px; }
+  #cardCanvas { width: 100%; height: 100%; }
   .submit-block { position: static; }
   .swatches { grid-template-columns: repeat(4, 1fr); }
 }

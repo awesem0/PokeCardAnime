@@ -20,13 +20,11 @@
 
   <main class="layout">
     <section class="preview-pane" aria-label="Card preview">
-      <div id="pinSentinel" class="pin-sentinel" aria-hidden="true"></div>
-      <div id="previewSpacer" class="preview-spacer" aria-hidden="true"></div>
       <div id="previewStick" class="preview-stick">
-        <div id="previewScale" class="preview-scale">
+        <div class="card-stack">
+          <img class="rear-card" src="assets/back_card.png" alt="" aria-hidden="true">
           <canvas id="cardCanvas" width="637" height="1015" aria-label="Live LovePoke Gold card preview"></canvas>
         </div>
-        <p class="hint preview-hint">Drag the photo to move faces out from under the text. Pinch or use the slider to zoom.</p>
         <label class="zoom-label" for="zoomRange">Zoom
           <input id="zoomRange" type="range" min="1" max="3" step="0.01" value="1">
         </label>

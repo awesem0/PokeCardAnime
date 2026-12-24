@@ -691,69 +691,6 @@
       const ref = document.getElementById("orderRef").textContent;
       try { await navigator.clipboard.writeText(ref); } catch (e) {}
     });
-    bindPinnedPreview();
-  }
-
-  function bindPinnedPreview() {
-    const sentinel = document.getElementById("pinSentinel");
-    const stick = document.getElementById("previewStick");
-    const scaleEl = document.getElementById("previewScale");
-    const zoom = document.querySelector(".zoom-label");
-    let pinned = false;
-    let lockedWidth = window.innerWidth;
-    let lockedVh = Math.round((window.visualViewport && window.visualViewport.height) || window.innerHeight);
-
-    function measurePreviewMetrics() {
-      if (window.innerWidth >= 860) return;
-      const wasPinned = document.body.classList.contains("preview-pinned");
-      if (wasPinned) document.body.classList.remove("preview-pinned");
-      const fullH = Math.ceil(stick.getBoundingClientRect().height);
-      const cardH = Math.ceil(scaleEl.getBoundingClientRect().height);
-      const zoomH = Math.ceil(zoom.getBoundingClientRect().height);
-      const cardPinH = Math.round(lockedVh * 0.42);
-      const scale = Math.max(0.45, Math.min(1, cardPinH / Math.max(cardH, 1)));
-      const pinH = Math.ceil(cardPinH + zoomH + 22);
-      const root = document.documentElement;
-      root.style.setProperty("--preview-full-h", fullH + "px");
-      root.style.setProperty("--preview-pin-h", pinH + "px");
-      root.style.setProperty("--preview-card-pin-h", cardPinH + "px");
-      root.style.setProperty("--preview-scale", String(scale));
-      if (wasPinned) document.body.classList.add("preview-pinned");
-    }
-
-    function setPinned(next) {
-      if (window.innerWidth >= 860) next = false;
-      if (next === pinned) return;
-      pinned = next;
-      document.body.classList.toggle("preview-pinned", pinned);
-    }
-
-    measurePreviewMetrics();
-
-    const observer = new IntersectionObserver((entries) => {
-      const entry = entries[0];
-      if (!entry) return;
-      if (window.innerWidth >= 860) {
-        setPinned(false);
-        return;
-      }
-      if (!pinned && !entry.isIntersecting && window.scrollY > 36) setPinned(true);
-      else if (pinned && entry.isIntersecting && window.scrollY < 12) setPinned(false);
-    }, { threshold: 0, rootMargin: "0px" });
-    observer.observe(sentinel);
-
-    window.addEventListener("resize", () => {
-      if (window.innerWidth === lockedWidth) return;
-      lockedWidth = window.innerWidth;
-      lockedVh = Math.round((window.visualViewport && window.visualViewport.height) || window.innerHeight);
-      measurePreviewMetrics();
-      if (lockedWidth >= 860) setPinned(false);
-    }, { passive: true });
-    window.addEventListener("orientationchange", () => {
-      lockedWidth = window.innerWidth;
-      lockedVh = Math.round((window.visualViewport && window.visualViewport.height) || window.innerHeight);
-      measurePreviewMetrics();
-    }, { passive: true });
   }
 
   window.LovePokeGold = { render, state, exportCropBlob, buildPayload, ZONES, DEFAULTS };
