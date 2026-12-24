@@ -1,7 +1,7 @@
 (() => {
   const CARD_W = 637;
   const CARD_H = 1015;
-  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxeSJPSXAuVuCs6Ar1GXo1JPdRNmAzmj_fZu9mKaf1_ZrQQ6NbzVHc86VwgWqLuMmgo/exec";
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzYJPT6YLTYpMx0O9-T8BaDNQHFBZUw581jJrI7U9XzbuYlKYTipnpf8PQT8frRo2Bp/exec";
   const WRITE_OWN = "Write your own";
 
   const ZONES = {
