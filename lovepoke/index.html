@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>LovePoke Gold Card Designer</title>
+  <link rel="stylesheet" href="lovepoke.css">
+  <link rel="preload" href="assets/fonts/Fredoka.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="assets/fonts/Poppins-SemiBold.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="assets/fonts/Poppins-Bold.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="assets/fonts/Lato-Bold.ttf" as="font" type="font/ttf" crossorigin>
+</head>
+<body>
+  <header class="top">
+    <p class="eyebrow">LovePoke</p>
+    <h1>Master Gold couple card</h1>
+    <p class="lede">Upload a photo, frame your faces, pick colours and words, then submit. We anime-style the photo and make the printed card.</p>
+  </header>
+
+  <main class="layout">
+    <section class="preview-pane" aria-label="Card preview">
+      <div class="preview-stick">
+        <canvas id="cardCanvas" width="637" height="1015" aria-label="Live LovePoke Gold card preview"></canvas>
+        <p class="hint">Drag the photo to move faces out from under the text. Pinch or use the slider to zoom.</p>
+        <label class="zoom-label" for="zoomRange">Zoom
+          <input id="zoomRange" type="range" min="1" max="3" step="0.01" value="1">
+        </label>
+      </div>
+    </section>
+
+    <section class="controls" aria-label="Card options">
+      <div class="block">
+        <h2>Photo</h2>
+        <label class="file-btn" for="photoInput">Upload photo</label>
+        <input id="photoInput" type="file" accept="image/*">
+        <p id="photoStatus" class="status">Sample couple art is shown until you upload a photo. A photo is required to submit.</p>
+        <button type="button" id="resetCrop" class="ghost">Reset framing</button>
+      </div>
+
+      <div class="block">
+        <h2>Border colour</h2>
+        <div id="borderSwatches" class="swatches" role="listbox" aria-label="Border colour"></div>
+      </div>
+
+      <div class="block">
+        <h2>Pill and panel colour</h2>
+        <div id="panelSwatches" class="swatches" role="listbox" aria-label="Panel colour"></div>
+      </div>
+
+      <div class="block">
+        <h2>Card text</h2>
+        <p class="hint">Each line starts with ready-made samples. Choose Write your own to type freely.</p>
+        <div id="textFields"></div>
+      </div>
+
+      <div class="block submit-block">
+        <button type="button" id="submitBtn" class="submit">Submit card</button>
+        <p id="submitStatus" class="status" role="status"></p>
+      </div>
+    </section>
+  </main>
+
+  <div id="confirmModal" class="modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <h2 id="confirmTitle">Card submitted</h2>
+      <p>Thanks for designing your LovePoke Gold card. Please send this order reference in your Etsy message so we can match it to your order.</p>
+      <p class="order-ref" id="orderRef"></p>
+      <button type="button" id="copyRef" class="ghost">Copy reference</button>
+      <a class="etsy" id="etsyLink" href="https://adventureidlab.etsy.com" target="_blank" rel="noopener noreferrer">Open Etsy shop</a>
+      <button type="button" id="closeModal" class="submit">Done</button>
+    </div>
+  </div>
+
+  <script src="lovepoke.js"></script>
+</body>
+</html>

@@ -1,0 +1,229 @@
+@font-face {
+  font-family: "Fredoka";
+  src: url("assets/fonts/Fredoka.ttf") format("truetype");
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Poppins";
+  src: url("assets/fonts/Poppins-SemiBold.ttf") format("truetype");
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Poppins";
+  src: url("assets/fonts/Poppins-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Lato";
+  src: url("assets/fonts/Lato-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-display: swap;
+}
+
+:root {
+  --ink: #2a2118;
+  --muted: #6d6258;
+  --paper: #f7f1ea;
+  --card: #fffaf5;
+  --line: #e4d5c4;
+  --gold: #b8862f;
+  --rose: #9d3048;
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Poppins", "Segoe UI", sans-serif;
+}
+body { padding-bottom: 32px; }
+
+.top {
+  padding: 18px 16px 8px;
+  max-width: 1080px;
+  margin: 0 auto;
+}
+.eyebrow {
+  margin: 0;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+h1 {
+  font-family: "Fredoka", sans-serif;
+  font-size: 1.8rem;
+  margin: 4px 0;
+}
+.lede, .hint, .status {
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+.lede { margin: 0 0 8px; }
+
+.layout {
+  max-width: 1080px;
+  margin: 0 auto;
+  display: grid;
+  gap: 16px;
+  padding: 0 12px;
+}
+
+.preview-pane { order: -1; }
+.preview-stick {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--paper);
+  padding: 8px 0 10px;
+}
+#cardCanvas {
+  display: block;
+  width: min(78vw, 320px);
+  height: auto;
+  margin: 0 auto;
+  touch-action: none;
+  border-radius: 18px;
+  background: transparent;
+}
+.hint { text-align: center; margin: 8px 12px 0; }
+.zoom-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 320px;
+  margin: 8px auto 0;
+  font-size: 0.9rem;
+}
+.zoom-label input { flex: 1; }
+
+.controls { display: grid; gap: 12px; }
+.block {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 14px;
+}
+.block h2 {
+  font-family: "Fredoka", sans-serif;
+  font-size: 1.15rem;
+  margin: 0 0 10px;
+}
+
+.file-btn, .submit, .ghost, .etsy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  border-radius: 12px;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+.file-btn, .submit {
+  width: 100%;
+  border: 0;
+  background: var(--rose);
+  color: white;
+}
+.ghost {
+  width: 100%;
+  margin-top: 8px;
+  border: 1px solid var(--line);
+  background: white;
+  color: var(--ink);
+}
+#photoInput { display: none; }
+
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.swatch {
+  border: 2px solid transparent;
+  border-radius: 12px;
+  min-height: 54px;
+  padding: 6px 4px;
+  color: white;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.45);
+  cursor: pointer;
+}
+.swatch[aria-selected="true"] {
+  border-color: #1d1a17;
+  box-shadow: 0 0 0 2px white inset;
+}
+
+.field { margin-bottom: 12px; }
+.field label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 6px;
+  font-size: 0.92rem;
+}
+.field select, .field input, .field textarea {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px;
+  font: inherit;
+  background: white;
+}
+.field textarea { min-height: 72px; resize: vertical; }
+
+.submit-block { position: static; }
+.submit:disabled { opacity: 0.6; }
+
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(30, 20, 16, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 20;
+}
+.modal[hidden] { display: none; }
+.modal-card {
+  background: white;
+  border-radius: 18px;
+  padding: 20px;
+  width: min(420px, 100%);
+  text-align: center;
+}
+.order-ref {
+  font-family: "Fredoka", sans-serif;
+  font-size: 1.4rem;
+  margin: 12px 0;
+  word-break: break-all;
+}
+.etsy {
+  width: 100%;
+  margin: 8px 0;
+  background: #1f7a45;
+  color: white;
+}
+
+@media (min-width: 860px) {
+  .layout {
+    grid-template-columns: 380px 1fr;
+    align-items: start;
+    padding: 8px 20px 24px;
+  }
+  .preview-stick { top: 12px; }
+  #cardCanvas { width: 340px; }
+  .submit-block { position: static; }
+  .swatches { grid-template-columns: repeat(4, 1fr); }
+}

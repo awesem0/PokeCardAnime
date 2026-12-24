@@ -1,0 +1,273 @@
+{
+  "style": "master_gold",
+  "overlay": "overlays/overlay_master_gold.png",
+  "card_size": [
+    637,
+    1015
+  ],
+  "dpi": 300,
+  "corner_radius": 38,
+  "border_thickness": 22,
+  "art_window_corner_radius": 26,
+  "panel_corner_radius": 15,
+  "panel_fill_rgba": [
+    78,
+    24,
+    36,
+    150
+  ],
+  "panel_outline_rgba": [
+    244,
+    214,
+    150,
+    235
+  ],
+  "note": "Boxes are [x0, y0, x1, y1] in card pixels. Text is auto-shrunk to fit and wrapped to max_lines. Top-right inset uses the Ability panel style (dark maroon translucent, thin gold outline).",
+  "zones": {
+    "title": {
+      "box": [
+        46,
+        32,
+        420,
+        86
+      ],
+      "font": "fredoka",
+      "size": 44,
+      "fill": [
+        18,
+        18,
+        20
+      ],
+      "align": "left",
+      "valign": "middle",
+      "max_lines": 1,
+      "min_size": 24,
+      "line_gap": 1.15,
+      "stroke": [
+        255,
+        255,
+        255
+      ],
+      "stroke_width": 3.5,
+      "weight": 700,
+      "role": "card name / couple title"
+    },
+    "hp_label": {
+      "static": "HP"
+    },
+    "hp": {
+      "box": [
+        482,
+        32,
+        558,
+        86
+      ],
+      "font": "fredoka",
+      "size": 42,
+      "fill": [
+        18,
+        18,
+        20
+      ],
+      "align": "center",
+      "valign": "middle",
+      "max_lines": 1,
+      "min_size": 23,
+      "line_gap": 1.15,
+      "stroke": [
+        255,
+        255,
+        255
+      ],
+      "stroke_width": 3.5,
+      "weight": 700,
+      "role": "HP number, usually the year"
+    },
+    "inset_line1": {
+      "box": [
+        374,
+        104,
+        594,
+        138
+      ],
+      "font": "poppins_semibold",
+      "size": 18,
+      "fill": [
+        255,
+        255,
+        255
+      ],
+      "align": "center",
+      "valign": "middle",
+      "max_lines": 1,
+      "min_size": 10,
+      "line_gap": 1.15,
+      "shadow": [
+        0,
+        0,
+        30,
+        200
+      ],
+      "role": "top-right personal line 1 (Ability body-text style)"
+    },
+    "inset_line2": {
+      "box": [
+        374,
+        138,
+        594,
+        174
+      ],
+      "font": "fredoka",
+      "size": 24,
+      "fill": [
+        240,
+        120,
+        140
+      ],
+      "align": "center",
+      "valign": "middle",
+      "max_lines": 1,
+      "min_size": 13,
+      "line_gap": 1.15,
+      "stroke": [
+        255,
+        255,
+        255
+      ],
+      "stroke_width": 2,
+      "weight": 650,
+      "role": "top-right personal line 2 (Ability title style: pink with white outline)"
+    },
+    "ability_title": {
+      "box": [
+        172,
+        634,
+        591,
+        678
+      ],
+      "font": "fredoka",
+      "size": 32,
+      "fill": [
+        240,
+        120,
+        140
+      ],
+      "align": "left",
+      "valign": "middle",
+      "max_lines": 1,
+      "min_size": 17,
+      "line_gap": 1.15,
+      "stroke": [
+        255,
+        255,
+        255
+      ],
+      "stroke_width": 2.5,
+      "weight": 650,
+      "role": "ability name"
+    },
+    "ability_text": {
+      "box": [
+        46,
+        682,
+        591,
+        740
+      ],
+      "font": "poppins_semibold",
+      "size": 18,
+      "fill": [
+        255,
+        255,
+        255
+      ],
+      "align": "left",
+      "valign": "top",
+      "max_lines": 2,
+      "min_size": 10,
+      "line_gap": 1.15,
+      "shadow": [
+        0,
+        0,
+        30,
+        200
+      ],
+      "role": "ability text"
+    },
+    "attack_title": {
+      "box": [
+        172,
+        760,
+        591,
+        804
+      ],
+      "font": "fredoka",
+      "size": 34,
+      "fill": [
+        255,
+        255,
+        255
+      ],
+      "align": "left",
+      "valign": "middle",
+      "max_lines": 1,
+      "min_size": 18,
+      "line_gap": 1.15,
+      "stroke": [
+        15,
+        15,
+        18
+      ],
+      "stroke_width": 3,
+      "weight": 650,
+      "role": "attack name (white with black outline, as in the reference)"
+    },
+    "attack_text": {
+      "box": [
+        46,
+        808,
+        591,
+        866
+      ],
+      "font": "poppins_semibold",
+      "size": 18,
+      "fill": [
+        255,
+        255,
+        255
+      ],
+      "align": "left",
+      "valign": "top",
+      "max_lines": 2,
+      "min_size": 10,
+      "line_gap": 1.15,
+      "shadow": [
+        0,
+        0,
+        30,
+        200
+      ],
+      "role": "attack text"
+    },
+    "message": {
+      "box": [
+        318,
+        930,
+        577,
+        984
+      ],
+      "font": "lato_bold",
+      "size": 19,
+      "fill": [
+        40,
+        40,
+        48
+      ],
+      "align": "center",
+      "valign": "middle",
+      "max_lines": 2,
+      "min_size": 10,
+      "line_gap": 1.15,
+      "role": "bottom-right message"
+    }
+  }
+}
