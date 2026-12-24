@@ -59,22 +59,42 @@
   };
 
   const BORDERS = [
-    { id: "gold", label: "Gold", stops: null },
-    { id: "silver", label: "Silver", stops: [[168, 172, 180], [236, 238, 242], [120, 126, 136]] },
-    { id: "rose-gold", label: "Rose gold", stops: [[184, 110, 98], [242, 196, 180], [140, 74, 68]] },
-    { id: "copper", label: "Copper", stops: [[168, 84, 42], [232, 150, 92], [112, 52, 24]] },
-    { id: "pink", label: "Pink", stops: [[214, 92, 132], [255, 186, 206], [156, 48, 88]] },
-    { id: "red", label: "Red", stops: [[168, 28, 42], [232, 86, 92], [104, 12, 24]] },
-    { id: "purple", label: "Purple", stops: [[112, 52, 156], [196, 140, 230], [68, 24, 104]] },
-    { id: "lilac", label: "Lilac", stops: [[156, 124, 196], [226, 206, 242], [104, 76, 148]] },
-    { id: "teal", label: "Teal", stops: [[28, 128, 128], [120, 214, 206], [12, 78, 82]] },
-    { id: "ice-blue", label: "Ice blue", stops: [[92, 156, 196], [198, 230, 246], [48, 96, 140]] },
-    { id: "emerald", label: "Emerald", stops: [[24, 122, 78], [110, 206, 150], [10, 74, 46]] },
-    { id: "black-chrome", label: "Black chrome", stops: [[42, 42, 48], [168, 170, 178], [16, 16, 20]] },
-    { id: "pink-purple", label: "Pink-purple", gradient: true, stops: [[230, 90, 150], [150, 80, 210]] },
-    { id: "sunset", label: "Sunset", gradient: true, stops: [[255, 140, 70], [230, 60, 110], [120, 50, 160]] },
-    { id: "rainbow-holo", label: "Rainbow holo", gradient: true, stops: [[255, 120, 160], [255, 210, 90], [90, 210, 160], [90, 160, 255], [190, 120, 255]] },
-    { id: "ocean", label: "Ocean", gradient: true, stops: [[40, 170, 190], [30, 90, 180], [20, 50, 120]] }
+    { id: "gold", label: "Gold", color: [206, 155, 45] },
+    { id: "yellow", label: "Yellow", color: [247, 221, 79] },
+    { id: "navy-blue", label: "Navy Blue", color: [2, 6, 99] },
+    { id: "red", label: "Red", color: [255, 0, 0] },
+    { id: "white", label: "White", color: [249, 249, 249] },
+    { id: "orange", label: "Orange", color: [248, 165, 2] },
+    { id: "baby-blue", label: "Baby Blue", color: [80, 227, 254] },
+    { id: "black", label: "Black", color: [28, 28, 32] },
+    { id: "burgundy", label: "Burgundy", color: [120, 10, 43] },
+    { id: "dark-green", label: "Dark Green", color: [8, 94, 51] },
+    { id: "grey", label: "Grey", color: [199, 199, 199] },
+    { id: "light-green", label: "Light Green", color: [162, 199, 129] },
+    { id: "mustard", label: "Mustard", color: [129, 80, 38] },
+    { id: "pink", label: "Pink", color: [247, 108, 157] },
+    { id: "purple", label: "Purple", color: [112, 57, 203] },
+    { id: "turquoise", label: "Turquoise", color: [1, 115, 114] },
+    { id: "dark", label: "Dark", color: [70, 70, 76] },
+    { id: "lavender", label: "Lavender", color: [212, 187, 245] },
+    { id: "peach", label: "Peach", color: [254, 197, 142] },
+    { id: "forest", label: "Forest", color: [80, 149, 84] }
+  ];
+
+  const TWO_TONE_BORDERS = [
+    { id: "nightfall", label: "Nightfall", twoTone: [[247, 96, 146], [120, 51, 193]] },
+    { id: "orange-yellow", label: "Orange Yellow", twoTone: [[250, 225, 10], [254, 127, 30]] },
+    { id: "sunrise", label: "Sunrise", twoTone: [[243, 195, 67], [98, 15, 25]] },
+    { id: "wake-up", label: "Wake Up", twoTone: [[141, 219, 255], [1, 38, 91]] },
+    { id: "silver-burgundy", label: "Silver Burgundy", twoTone: [[218, 218, 218], [77, 15, 28]] },
+    { id: "peach-indigo", label: "Peach Indigo", twoTone: [[255, 186, 150], [52, 43, 126]] },
+    { id: "lavender-teal", label: "Lavender Teal", twoTone: [[208, 180, 241], [1, 99, 112]] },
+    { id: "coral-green", label: "Coral Green", twoTone: [[254, 121, 106], [23, 84, 43]] },
+    { id: "ice-rust", label: "Ice Rust", twoTone: [[143, 227, 253], [155, 48, 6]] },
+    { id: "gold-purple", label: "Gold Purple", twoTone: [[238, 189, 87], [53, 24, 78]] },
+    { id: "pink-teal", label: "Pink Teal", twoTone: [[252, 163, 183], [1, 74, 81]] },
+    { id: "pale-navy", label: "Pale Navy", twoTone: [[251, 231, 158], [6, 40, 101]] },
+    { id: "lagoon", label: "Lagoon", twoTone: [[118, 234, 169], [3, 107, 110]] }
   ];
 
   const PANELS = [
@@ -116,10 +136,12 @@
 
   const canvas = document.getElementById("cardCanvas");
   const ctx = canvas.getContext("2d");
-  const overlayImg = new Image();
   const sampleImg = new Image();
+  const layerImages = {};
+  let chromeImg = null;
+  let drawnBorder = null;
+  let drawnPanel = null;
   let overlayReady = false;
-  let recolorCache = { key: "", canvas: null };
 
   function loadImage(src) {
     return new Promise((resolve, reject) => {
@@ -179,64 +201,42 @@
     ];
   }
 
-  function recolorOverlay() {
-    const key = state.borderId + "|" + state.panelId;
-    if (recolorCache.key === key && recolorCache.canvas) return recolorCache.canvas;
-    const border = BORDERS.find((b) => b.id === state.borderId);
-    const panel = PANELS.find((p) => p.id === state.panelId);
-    const off = document.createElement("canvas");
-    off.width = CARD_W;
-    off.height = CARD_H;
-    const octx = off.getContext("2d");
-    octx.drawImage(overlayImg, 0, 0);
-    if (border.id === "gold" && panel.id === "maroon") {
-      recolorCache = { key, canvas: off };
-      return off;
-    }
-    const image = octx.getImageData(0, 0, CARD_W, CARD_H);
-    const d = image.data;
-    for (let y = 0; y < CARD_H; y++) {
-      for (let x = 0; x < CARD_W; x++) {
-        const i = (y * CARD_W + x) * 4;
-        const a = d[i + 3];
-        if (a < 8) continue;
-        const r = d[i], g = d[i + 1], b = d[i + 2];
-        const edge = edgeDistance(x + 0.5, y + 0.5);
-        const goldish = r > 90 && r >= g && g > b && (r - b) > 30;
-        if (border.id !== "gold" && edge <= 28 && goldish) {
-          const lum = (0.3 * r + 0.5 * g + 0.2 * b) / 255;
-          let col;
-          if (border.gradient) {
-            const t = (x / CARD_W) * 0.55 + (y / CARD_H) * 0.45;
-            col = sampleStops(border.stops, t);
-          } else {
-            col = sampleStops(border.stops, 1 - lum);
-          }
-          const shine = 0.55 + lum * 0.7;
-          d[i] = Math.max(0, Math.min(255, col[0] * shine));
-          d[i + 1] = Math.max(0, Math.min(255, col[1] * shine));
-          d[i + 2] = Math.max(0, Math.min(255, col[2] * shine));
-        } else if (panel.id !== "maroon" && PANEL_BOXES.some((box) => inBox(x, y, box))) {
-          const maroonish = r > g && r > b && r < 170 && g < 90 && a < 230;
-          const goldLine = r > 180 && g > 150 && b < 190 && a > 160;
-          if (maroonish) {
-            const lum = (r + g + b) / 3 / 50;
-            d[i] = Math.max(0, Math.min(255, panel.fill[0] * (0.75 + lum * 0.4)));
-            d[i + 1] = Math.max(0, Math.min(255, panel.fill[1] * (0.75 + lum * 0.4)));
-            d[i + 2] = Math.max(0, Math.min(255, panel.fill[2] * (0.75 + lum * 0.4)));
-          } else if (goldLine && border.id !== "gold") {
-            const lum = (0.3 * r + 0.5 * g + 0.2 * b) / 255;
-            const col = border.gradient ? sampleStops(border.stops, 0.4) : sampleStops(border.stops, 0.35);
-            d[i] = Math.min(255, col[0] * (0.7 + lum * 0.5));
-            d[i + 1] = Math.min(255, col[1] * (0.7 + lum * 0.5));
-            d[i + 2] = Math.min(255, col[2] * (0.7 + lum * 0.5));
-          }
-        }
+  function layerKey(kind, id) {
+    return kind + ":" + (id || "");
+  }
+
+  function layerSrc(kind, id) {
+    if (kind === "chrome") return "assets/layers/chrome.png";
+    return "assets/layers/" + kind + "_" + id + ".png";
+  }
+
+  function loadLayer(kind, id) {
+    const key = layerKey(kind, id);
+    if (layerImages[key]) return layerImages[key];
+    const img = new Image();
+    img.decoding = "async";
+    const pending = new Promise((resolve, reject) => {
+      img.onload = () => resolve(img);
+      img.onerror = reject;
+    });
+    img.src = layerSrc(kind, id);
+    layerImages[key] = img;
+    pending.then(() => {
+      if ((kind === "border" && id === state.borderId) || (kind === "panel" && id === state.panelId) || kind === "chrome") {
+        scheduleRender();
       }
-    }
-    octx.putImageData(image, 0, 0);
-    recolorCache = { key, canvas: off };
-    return off;
+    }).catch(() => {});
+    return img;
+  }
+
+  function drawOverlayLayers() {
+    const border = loadLayer("border", state.borderId);
+    const panel = loadLayer("panel", state.panelId);
+    if (border.complete && border.naturalWidth) drawnBorder = border;
+    if (panel.complete && panel.naturalWidth) drawnPanel = panel;
+    if (drawnBorder) ctx.drawImage(drawnBorder, 0, 0, CARD_W, CARD_H);
+    if (drawnPanel) ctx.drawImage(drawnPanel, 0, 0, CARD_W, CARD_H);
+    if (chromeImg) ctx.drawImage(chromeImg, 0, 0, CARD_W, CARD_H);
   }
 
   function wrapLines(context, text, maxWidth, maxLines) {
@@ -303,13 +303,23 @@
     });
   }
 
+  let renderQueued = false;
+  function scheduleRender() {
+    if (renderQueued) return;
+    renderQueued = true;
+    requestAnimationFrame(() => {
+      renderQueued = false;
+      render();
+    });
+  }
+
   function render() {
     ctx.clearRect(0, 0, CARD_W, CARD_H);
     ctx.save();
     roundRectPath(ctx, 0, 0, CARD_W, CARD_H, 38);
     ctx.clip();
     drawArt(ctx);
-    if (overlayReady) ctx.drawImage(recolorOverlay(), 0, 0);
+    if (overlayReady) drawOverlayLayers();
     Object.keys(ZONES).forEach(drawZone);
     ctx.restore();
   }
@@ -362,9 +372,7 @@
   }
 
   function makeOrderRef(isTest) {
-    const stamp = new Date().toISOString().replace(/[-:TZ.]/g, "").slice(0, 14);
-    const rand = Math.random().toString(36).slice(2, 6).toUpperCase();
-    return `${isTest ? "TEST-" : ""}LG-${stamp}-${rand}`;
+    return isTest ? "TEST" : "";
   }
 
   function buildPayload(orderRef, cropBytes, originalBytes, filenameBase) {
@@ -421,6 +429,14 @@
         btn.style.background = `linear-gradient(135deg, ${item.stops.map((c) => `rgb(${c.join(",")})`).join(",")})`;
       } else if (item.stops) {
         btn.style.background = `linear-gradient(135deg, rgb(${item.stops[1].join(",")}), rgb(${item.stops[0].join(",")}))`;
+      } else if (item.twoTone) {
+        btn.style.background = `linear-gradient(180deg, rgb(${item.twoTone[0].join(",")}), rgb(${item.twoTone[1].join(",")}))`;
+      } else if (item.color) {
+        btn.style.background = `rgb(${item.color.join(",")})`;
+        if (item.color[0] + item.color[1] + item.color[2] > 520) {
+          btn.style.color = "#2a2118";
+          btn.style.textShadow = "none";
+        }
       } else if (item.fill) {
         btn.style.background = `rgba(${item.fill.join(",")}, 0.92)`;
       } else {
@@ -434,15 +450,19 @@
   }
 
   function renderSwatches() {
-    fillSwatches(document.getElementById("borderSwatches"), BORDERS, state.borderId, (id) => {
+    const pickBorder = (id) => {
       state.borderId = id;
+      loadLayer("border", id);
       renderSwatches();
-      render();
-    });
+      scheduleRender();
+    };
+    fillSwatches(document.getElementById("borderSwatches"), BORDERS, state.borderId, pickBorder);
+    fillSwatches(document.getElementById("twoToneSwatches"), TWO_TONE_BORDERS, state.borderId, pickBorder);
     fillSwatches(document.getElementById("panelSwatches"), PANELS, state.panelId, (id) => {
       state.panelId = id;
+      loadLayer("panel", id);
       renderSwatches();
-      render();
+      scheduleRender();
     });
   }
 
@@ -497,12 +517,12 @@
           input.hidden = true;
           state.text[key] = select.value;
           input.value = select.value;
-          render();
+          scheduleRender();
         }
       });
       input.addEventListener("input", () => {
         state.text[key] = input.value;
-        render();
+        scheduleRender();
       });
       wrap.append(label, select, input);
       root.appendChild(wrap);
@@ -520,7 +540,7 @@
     status.textContent = "Submitting…";
     const params = new URLSearchParams(location.search);
     const isTest = params.get("test") === "1" || /test/i.test(state.text.title);
-    const orderRef = makeOrderRef(isTest);
+    const testFlag = makeOrderRef(isTest);
     try {
       const cropBlob = await exportCropBlob();
       const cropBytes = await blobToSignedBytes(cropBlob);
@@ -531,8 +551,10 @@
         const sampleBlob = await fetch("assets/anime_couple_blossom_spin.png").then((r) => r.blob());
         originalBytes = await blobToSignedBytes(sampleBlob);
       }
-      const filenameBase = `${orderRef} LovePoke Gold`;
-      const payload = buildPayload(orderRef, cropBytes, originalBytes, filenameBase);
+      const filenameBase = `${testFlag ? "TEST " : ""}LovePoke Gold`;
+      const payload = buildPayload("", cropBytes, originalBytes, filenameBase);
+      payload.testOrder = Boolean(testFlag);
+      payload.orderRef = "";
       const response = await fetch(SCRIPT_URL, {
         method: "POST",
         body: JSON.stringify(payload)
@@ -541,7 +563,8 @@
       if (result.status !== "success") {
         throw new Error(result.message || "Submit failed");
       }
-      const shownRef = result.orderRef || orderRef;
+      const shownRef = result.orderRef;
+      if (!shownRef) throw new Error("The order was saved, but the short order code needs the Apps Script redeploy before it can be shown.");
       document.getElementById("orderRef").textContent = shownRef;
       document.getElementById("confirmModal").hidden = false;
       status.textContent = result.sceneUrl
@@ -580,7 +603,7 @@
           state.scale = Math.max(state.minScale, Math.min(state.minScale * 3, state.pinchScale * (dist / state.pinchStart)));
           document.getElementById("zoomRange").value = String(state.scale);
           clampPan();
-          render();
+          scheduleRender();
         }
         return;
       }
@@ -591,7 +614,7 @@
       state.lastX = p.x;
       state.lastY = p.y;
       clampPan();
-      render();
+      scheduleRender();
     });
     const endPointer = (event) => {
       state.pointers.delete(event.pointerId);
@@ -605,7 +628,7 @@
       state.scale = Math.max(state.minScale, Math.min(state.minScale * 3, next));
       document.getElementById("zoomRange").value = String(state.scale);
       clampPan();
-      render();
+      scheduleRender();
     }, { passive: false });
   }
 
@@ -616,13 +639,22 @@
       document.fonts.load('600 18px "Poppins"'),
       document.fonts.load('700 19px "Lato"')
     ]);
-    overlayImg.src = "assets/overlay_master_gold.png";
     sampleImg.src = "assets/anime_couple_blossom_spin.png";
+    const chrome = loadLayer("chrome");
+    const gold = loadLayer("border", "gold");
+    const maroon = loadLayer("panel", "maroon");
     await Promise.all([
-      new Promise((res, rej) => { overlayImg.onload = res; overlayImg.onerror = rej; }),
-      new Promise((res, rej) => { sampleImg.onload = res; sampleImg.onerror = rej; })
+      new Promise((res, rej) => { sampleImg.onload = res; sampleImg.onerror = rej; }),
+      new Promise((res, rej) => { chrome.onload = res; chrome.onerror = rej; if (chrome.complete && chrome.naturalWidth) res(); }),
+      new Promise((res, rej) => { gold.onload = res; gold.onerror = rej; if (gold.complete && gold.naturalWidth) res(); }),
+      new Promise((res, rej) => { maroon.onload = res; maroon.onerror = rej; if (maroon.complete && maroon.naturalWidth) res(); })
     ]);
+    chromeImg = chrome;
+    drawnBorder = gold;
+    drawnPanel = maroon;
     overlayReady = true;
+    BORDERS.concat(TWO_TONE_BORDERS).forEach((border) => loadLayer("border", border.id));
+    PANELS.forEach((panel) => loadLayer("panel", panel.id));
     state.image = sampleImg;
     coverFit(sampleImg);
     renderSwatches();
@@ -633,11 +665,11 @@
     document.getElementById("zoomRange").addEventListener("input", (event) => {
       state.scale = Number(event.target.value);
       clampPan();
-      render();
+      scheduleRender();
     });
     document.getElementById("resetCrop").addEventListener("click", () => {
       if (state.image) coverFit(state.image);
-      render();
+      scheduleRender();
     });
     document.getElementById("photoInput").addEventListener("change", async (event) => {
       const file = event.target.files && event.target.files[0];
@@ -649,7 +681,7 @@
       state.usingSample = false;
       coverFit(img);
       document.getElementById("photoStatus").textContent = "Photo loaded. Drag and zoom so the faces sit clear of the text boxes.";
-      render();
+      scheduleRender();
     });
     document.getElementById("submitBtn").addEventListener("click", submitOrder);
     document.getElementById("closeModal").addEventListener("click", () => {
@@ -663,19 +695,65 @@
   }
 
   function bindPinnedPreview() {
-    const pane = document.querySelector(".preview-pane");
-    const sync = () => {
-      const mobile = window.innerWidth < 860;
-      if (!mobile) {
-        document.body.classList.remove("preview-pinned");
+    const sentinel = document.getElementById("pinSentinel");
+    const stick = document.getElementById("previewStick");
+    const scaleEl = document.getElementById("previewScale");
+    const zoom = document.querySelector(".zoom-label");
+    let pinned = false;
+    let lockedWidth = window.innerWidth;
+    let lockedVh = Math.round((window.visualViewport && window.visualViewport.height) || window.innerHeight);
+
+    function measurePreviewMetrics() {
+      if (window.innerWidth >= 860) return;
+      const wasPinned = document.body.classList.contains("preview-pinned");
+      if (wasPinned) document.body.classList.remove("preview-pinned");
+      const fullH = Math.ceil(stick.getBoundingClientRect().height);
+      const cardH = Math.ceil(scaleEl.getBoundingClientRect().height);
+      const zoomH = Math.ceil(zoom.getBoundingClientRect().height);
+      const cardPinH = Math.round(lockedVh * 0.42);
+      const scale = Math.max(0.45, Math.min(1, cardPinH / Math.max(cardH, 1)));
+      const pinH = Math.ceil(cardPinH + zoomH + 22);
+      const root = document.documentElement;
+      root.style.setProperty("--preview-full-h", fullH + "px");
+      root.style.setProperty("--preview-pin-h", pinH + "px");
+      root.style.setProperty("--preview-card-pin-h", cardPinH + "px");
+      root.style.setProperty("--preview-scale", String(scale));
+      if (wasPinned) document.body.classList.add("preview-pinned");
+    }
+
+    function setPinned(next) {
+      if (window.innerWidth >= 860) next = false;
+      if (next === pinned) return;
+      pinned = next;
+      document.body.classList.toggle("preview-pinned", pinned);
+    }
+
+    measurePreviewMetrics();
+
+    const observer = new IntersectionObserver((entries) => {
+      const entry = entries[0];
+      if (!entry) return;
+      if (window.innerWidth >= 860) {
+        setPinned(false);
         return;
       }
-      const pinned = window.scrollY > 24 && pane.getBoundingClientRect().top <= 1;
-      document.body.classList.toggle("preview-pinned", pinned);
-    };
-    window.addEventListener("scroll", sync, { passive: true });
-    window.addEventListener("resize", sync);
-    sync();
+      if (!pinned && !entry.isIntersecting && window.scrollY > 36) setPinned(true);
+      else if (pinned && entry.isIntersecting && window.scrollY < 12) setPinned(false);
+    }, { threshold: 0, rootMargin: "0px" });
+    observer.observe(sentinel);
+
+    window.addEventListener("resize", () => {
+      if (window.innerWidth === lockedWidth) return;
+      lockedWidth = window.innerWidth;
+      lockedVh = Math.round((window.visualViewport && window.visualViewport.height) || window.innerHeight);
+      measurePreviewMetrics();
+      if (lockedWidth >= 860) setPinned(false);
+    }, { passive: true });
+    window.addEventListener("orientationchange", () => {
+      lockedWidth = window.innerWidth;
+      lockedVh = Math.round((window.visualViewport && window.visualViewport.height) || window.innerHeight);
+      measurePreviewMetrics();
+    }, { passive: true });
   }
 
   window.LovePokeGold = { render, state, exportCropBlob, buildPayload, ZONES, DEFAULTS };

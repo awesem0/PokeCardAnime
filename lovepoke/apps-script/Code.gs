@@ -81,22 +81,32 @@ function saveAnimeOrder_(data) {
 }
 
 function saveLovePokeGold_(data) {
-  var orderRef = data.orderRef || data.orderNumber || ("LG-" + new Date().getTime());
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    return saveLovePokeGoldLocked_(data);
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function saveLovePokeGoldLocked_(data) {
+  var isTest = data.testOrder === true || /^TEST/i.test(data.title || "");
+  var sheet = sheetByName_("LovePoke Gold", GOLD_HEADERS);
+  var orderRef = uniqueOrderRef_(sheet, isTest);
   var cropUrl = "";
   var originalUrl = "";
   if (data.imageBytes && data.imageBytes.length) {
-    cropUrl = saveImage_(data.imageBytes, data.mimeType || "image/png", data.filename || (orderRef + " crop.png"));
+    cropUrl = saveImage_(data.imageBytes, data.mimeType || "image/png", orderRef + " crop.png");
   }
   if (data.originalImageBytes && data.originalImageBytes.length) {
     originalUrl = saveImage_(
       data.originalImageBytes,
       data.originalMimeType || "image/jpeg",
-      data.originalFilename || (orderRef + " original.jpg")
+      orderRef + " original.jpg"
     );
   }
   var crop = data.crop || {};
-  var isTest = /^TEST/i.test(orderRef) || /^TEST/i.test(data.title || "") ? "TEST" : "";
-  var sheet = sheetByName_("LovePoke Gold", GOLD_HEADERS);
   sheet.appendRow([
     new Date(),
     "LovePoke Gold",
@@ -119,7 +129,7 @@ function saveLovePokeGold_(data) {
     crop.ty || "",
     crop.width || 637,
     crop.height || 1015,
-    isTest,
+    isTest ? "TEST" : "",
     data.message || JSON.stringify(data)
   ]);
   MailApp.sendEmail(
@@ -139,6 +149,25 @@ function saveLovePokeGold_(data) {
   };
 }
 
+function uniqueOrderRef_(sheet, isTest) {
+  var existing = {};
+  var last = sheet.getLastRow();
+  if (last >= 2) {
+    var values = sheet.getRange(2, 3, last - 1, 1).getValues();
+    for (var i = 0; i < values.length; i++) {
+      var raw = String(values[i][0] || "").replace(/^TEST-?/i, "");
+      if (raw) existing[raw] = true;
+    }
+  }
+  var letters = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+  for (var attempt = 0; attempt < 200; attempt++) {
+    var code = letters.charAt(Math.floor(Math.random() * letters.length)) +
+      String(Math.floor(Math.random() * 10000)).padStart(4, "0");
+    if (!existing[code]) return isTest ? "TEST-" + code : code;
+  }
+  throw new Error("Could not allocate a unique order reference");
+}
+
 function saveImage_(signedBytes, mimeType, filename) {
   var bytes = [];
   for (var i = 0; i < signedBytes.length; i++) {
@@ -147,8 +176,86 @@ function saveImage_(signedBytes, mimeType, filename) {
   }
   var blob = Utilities.newBlob(bytes, mimeType, filename);
   var file = driveFolder_().createFile(blob);
+  if (/^(TEST-)?[A-HJ-NP-Z][0-9]{4} (crop|original)\./.test(filename)) {
+    file.setDescription("LovePoke Gold order photo");
+  }
   file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
   return file.getUrl();
+}
+
+function cleanupOldLovePokeOrders() {
+  cleanupOldLovePokeOrders_(false);
+}
+
+function cleanupOldLovePokeOrdersDryRun() {
+  cleanupOldLovePokeOrders_(true);
+}
+
+function setupCleanupTrigger() {
+  var triggers = ScriptApp.getProjectTriggers();
+  for (var i = 0; i < triggers.length; i++) {
+    if (triggers[i].getHandlerFunction() === "cleanupOldLovePokeOrders") {
+      ScriptApp.deleteTrigger(triggers[i]);
+    }
+  }
+  ScriptApp.newTrigger("cleanupOldLovePokeOrders")
+    .timeBased()
+    .onMonthDay(1)
+    .atHour(3)
+    .inTimezone("Europe/London")
+    .create();
+}
+
+function cleanupOldLovePokeOrders_(dryRun) {
+  var sheet = spreadsheet_().getSheetByName("LovePoke Gold");
+  if (!sheet || sheet.getLastRow() < 2) {
+    Logger.log("No LovePoke Gold rows to clean.");
+    return;
+  }
+  var cutoff = new Date(Date.now() - 60 * 24 * 60 * 60 * 1000);
+  var values = sheet.getRange(2, 1, sheet.getLastRow() - 1, GOLD_HEADERS.length).getValues();
+  var removed = 0;
+  for (var i = values.length - 1; i >= 0; i--) {
+    var row = values[i];
+    if (String(row[1] || "") !== "LovePoke Gold") continue;
+    var stamp = row[0] instanceof Date ? row[0] : new Date(row[0]);
+    if (!(stamp instanceof Date) || isNaN(stamp.getTime()) || stamp >= cutoff) continue;
+    var orderRef = String(row[2] || "");
+    var cropUrl = String(row[14] || "");
+    var originalUrl = String(row[15] || "");
+    Logger.log((dryRun ? "DRY RUN would delete " : "Deleting ") + orderRef + " from " + stamp.toISOString());
+    trashGoldPhoto_(cropUrl, orderRef, dryRun);
+    trashGoldPhoto_(originalUrl, orderRef, dryRun);
+    if (!dryRun) sheet.deleteRow(i + 2);
+    removed++;
+  }
+  Logger.log((dryRun ? "Dry run matched " : "Deleted ") + removed + " LovePoke Gold rows older than 60 days.");
+}
+
+function trashGoldPhoto_(url, orderRef, dryRun) {
+  var id = fileIdFromUrl_(url);
+  if (!id) return;
+  var file;
+  try {
+    file = DriveApp.getFileById(id);
+  } catch (err) {
+    Logger.log("Could not open Drive file for " + orderRef + ": " + err);
+    return;
+  }
+  var name = file.getName();
+  var desc = file.getDescription() || "";
+  var owned = desc.indexOf("LovePoke Gold") !== -1 && name.indexOf(orderRef) === 0;
+  if (!owned) {
+    Logger.log("Skipped file not created as a LovePoke Gold photo: " + name);
+    return;
+  }
+  Logger.log((dryRun ? "DRY RUN would trash " : "Trashing ") + name);
+  if (!dryRun) file.setTrashed(true);
+}
+
+function fileIdFromUrl_(url) {
+  var match = String(url || "").match(/[-\w]{25,}/);
+  return match ? match[0] : "";
 }
 
 function driveFolder_() {

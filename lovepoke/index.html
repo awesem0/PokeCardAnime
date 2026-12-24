@@ -20,8 +20,12 @@
 
   <main class="layout">
     <section class="preview-pane" aria-label="Card preview">
-      <div class="preview-stick">
-        <canvas id="cardCanvas" width="637" height="1015" aria-label="Live LovePoke Gold card preview"></canvas>
+      <div id="pinSentinel" class="pin-sentinel" aria-hidden="true"></div>
+      <div id="previewSpacer" class="preview-spacer" aria-hidden="true"></div>
+      <div id="previewStick" class="preview-stick">
+        <div id="previewScale" class="preview-scale">
+          <canvas id="cardCanvas" width="637" height="1015" aria-label="Live LovePoke Gold card preview"></canvas>
+        </div>
         <p class="hint preview-hint">Drag the photo to move faces out from under the text. Pinch or use the slider to zoom.</p>
         <label class="zoom-label" for="zoomRange">Zoom
           <input id="zoomRange" type="range" min="1" max="3" step="0.01" value="1">
@@ -40,7 +44,10 @@
 
       <div class="block">
         <h2>Border colour</h2>
+        <p class="swatch-group">Colours</p>
         <div id="borderSwatches" class="swatches" role="listbox" aria-label="Border colour"></div>
+        <p class="swatch-group">Two-tone</p>
+        <div id="twoToneSwatches" class="swatches" role="listbox" aria-label="Two-tone border"></div>
       </div>
 
       <div class="block">
@@ -64,9 +71,10 @@
   <div id="confirmModal" class="modal" hidden>
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
       <h2 id="confirmTitle">Card submitted</h2>
-      <p>Thanks for designing your LovePoke Gold card. Please send this order reference in your Etsy message so we can match it to your order.</p>
+      <p>Thanks for designing your LovePoke Gold card.</p>
       <p class="order-ref" id="orderRef"></p>
-      <button type="button" id="copyRef" class="ghost">Copy reference</button>
+      <p>Paste this code into your Etsy order message so we can match it to your card.</p>
+      <button type="button" id="copyRef" class="ghost">Copy code</button>
       <a class="etsy" id="etsyLink" href="https://adventureidlab.etsy.com" target="_blank" rel="noopener noreferrer">Open Etsy shop</a>
       <button type="button" id="closeModal" class="submit">Done</button>
     </div>
