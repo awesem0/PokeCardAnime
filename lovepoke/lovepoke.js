@@ -120,7 +120,8 @@
     text: { ...DEFAULTS },
     choice: Object.fromEntries(Object.keys(DEFAULTS).map((k) => [k, DEFAULTS[k]])),
     image: null,
-    originalFile: null,
+    originalBlob: null,
+    originalMime: "image/jpeg",
     usingSample: true,
     scale: 1,
     minScale: 1,
@@ -445,8 +446,8 @@
       mimeType: "image/png",
       filename: `${filenameBase} crop.png`,
       originalImageBytes: originalBytes,
-      originalMimeType: state.originalFile ? state.originalFile.type || "image/jpeg" : "image/png",
-      originalFilename: `${filenameBase} original.${state.originalFile && state.originalFile.type === "image/png" ? "png" : "jpg"}`,
+      originalMimeType: state.originalBlob ? state.originalMime || "image/jpeg" : "image/png",
+      originalFilename: `${filenameBase} original.${state.originalMime === "image/png" ? "png" : "jpg"}`,
       ...fields
     };
   }
@@ -577,15 +578,11 @@
     const isTest = params.get("test") === "1" || /test/i.test(state.text.title);
     const testFlag = makeOrderRef(isTest);
     try {
+      if (!state.originalBlob) throw new Error("Photo copy missing");
       const cropBlob = await exportCropBlob();
+      if (!cropBlob) throw new Error("Crop export failed");
       const cropBytes = await blobToSignedBytes(cropBlob);
-      let originalBytes = cropBytes;
-      if (state.originalFile) {
-        originalBytes = await blobToSignedBytes(state.originalFile);
-      } else {
-        const sampleBlob = await fetch("assets/anime_couple_blossom_spin.png").then((r) => r.blob());
-        originalBytes = await blobToSignedBytes(sampleBlob);
-      }
+      const originalBytes = await blobToSignedBytes(state.originalBlob);
       const filenameBase = `${testFlag ? "TEST " : ""}LovePoke Gold`;
       const payload = buildPayload("", cropBytes, originalBytes, filenameBase);
       payload.testOrder = Boolean(testFlag);
@@ -599,7 +596,11 @@
         throw new Error(result.message || "Submit failed");
       }
       const shownRef = result.orderRef;
-      if (!shownRef) throw new Error("The order was saved, but the short order code needs the Apps Script redeploy before it can be shown.");
+      if (!shownRef) {
+        status.textContent = "Saved. The short order code needs the Apps Script redeploy before it can be shown.";
+        window.__lastSubmit = { orderRef: "", result, payloadSummary: { filename: payload.filename, productType: payload.productType } };
+        return;
+      }
       document.getElementById("orderRef").textContent = shownRef;
       document.getElementById("confirmModal").hidden = false;
       status.textContent = result.sceneUrl
@@ -607,10 +608,36 @@
         : "Saved. Use the order reference in your Etsy message.";
       window.__lastSubmit = { orderRef: shownRef, result, payloadSummary: { filename: payload.filename, productType: payload.productType } };
     } catch (err) {
-      status.textContent = "Error: " + err.message;
+      status.textContent = "Please re-select your photo and try again";
     } finally {
       btn.disabled = false;
     }
+  }
+
+  async function storeChosenPhoto(file) {
+    const buffer = await file.arrayBuffer();
+    const sourceType = file.type || "image/jpeg";
+    const sourceBlob = new Blob([buffer], { type: sourceType });
+    const sourceUrl = URL.createObjectURL(sourceBlob);
+    let img;
+    try {
+      img = await loadImage(sourceUrl);
+    } finally {
+      URL.revokeObjectURL(sourceUrl);
+    }
+    const width = img.naturalWidth || img.width;
+    const height = img.naturalHeight || img.height;
+    const longEdge = Math.max(width, height);
+    if (longEdge <= 3000) return { image: img, blob: sourceBlob, mime: sourceType };
+    const scale = 3000 / longEdge;
+    const out = document.createElement("canvas");
+    out.width = Math.max(1, Math.round(width * scale));
+    out.height = Math.max(1, Math.round(height * scale));
+    out.getContext("2d").drawImage(img, 0, 0, out.width, out.height);
+    const blob = await new Promise((resolve, reject) => {
+      out.toBlob((next) => next ? resolve(next) : reject(new Error("Could not store photo")), "image/jpeg", 0.92);
+    });
+    return { image: img, blob, mime: "image/jpeg" };
   }
 
   function bindCanvas() {
@@ -704,15 +731,21 @@
     document.getElementById("photoInput").addEventListener("change", async (event) => {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
-      const url = URL.createObjectURL(file);
-      const img = await loadImage(url);
-      state.image = img;
-      state.originalFile = file;
-      state.usingSample = false;
-      coverFit(img);
-      document.getElementById("photoStatus").textContent = "Photo loaded. Drag to move and pinch or scroll to zoom, so the faces sit clear of the text boxes.";
-      showCropHint();
-      scheduleRender();
+      const status = document.getElementById("photoStatus");
+      status.textContent = "Reading photo…";
+      try {
+        const stored = await storeChosenPhoto(file);
+        state.image = stored.image;
+        state.originalBlob = stored.blob;
+        state.originalMime = stored.mime;
+        state.usingSample = false;
+        coverFit(stored.image);
+        status.textContent = "Photo loaded. Drag to move and pinch or scroll to zoom, so the faces sit clear of the text boxes.";
+        showCropHint();
+        scheduleRender();
+      } catch (err) {
+        status.textContent = "Please re-select your photo and try again";
+      }
     });
     document.getElementById("submitBtn").addEventListener("click", submitOrder);
     document.getElementById("closeModal").addEventListener("click", () => {
