@@ -389,6 +389,26 @@
     state.ty = Math.max(-maxY, Math.min(maxY, state.ty));
   }
 
+  function canvasToBlob(canvas, type, quality) {
+    return new Promise((resolve, reject) => {
+      const finish = (blob) => blob ? resolve(blob) : reject(new Error("Could not export photo"));
+      if (canvas.toBlob) {
+        canvas.toBlob(finish, type, quality);
+        return;
+      }
+      try {
+        const dataUrl = canvas.toDataURL(type, quality);
+        const comma = dataUrl.indexOf(",");
+        const binary = atob(dataUrl.slice(comma + 1));
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        finish(new Blob([bytes], { type: type || "image/png" }));
+      } catch (err) {
+        reject(err);
+      }
+    });
+  }
+
   function exportCropBlob() {
     const out = document.createElement("canvas");
     out.width = CARD_W;
@@ -399,7 +419,7 @@
     octx.clip();
     drawArt(octx);
     octx.restore();
-    return new Promise((resolve) => out.toBlob(resolve, "image/png"));
+    return canvasToBlob(out, "image/png");
   }
 
   async function blobToSignedBytes(blob) {
@@ -589,6 +609,7 @@
       payload.orderRef = "";
       const response = await fetch(SCRIPT_URL, {
         method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(payload)
       });
       const result = await response.json();
@@ -614,36 +635,102 @@
     }
   }
 
-  async function storeChosenPhoto(file) {
-    const buffer = await file.arrayBuffer();
-    const sourceType = file.type || "image/jpeg";
-    const sourceBlob = new Blob([buffer], { type: sourceType });
-    const sourceUrl = URL.createObjectURL(sourceBlob);
-    let img;
-    try {
-      img = await loadImage(sourceUrl);
-    } finally {
-      URL.revokeObjectURL(sourceUrl);
+  function readFileBuffer(file) {
+    if (file.arrayBuffer) {
+      return file.arrayBuffer().catch(() => readFileBufferWithReader(file));
     }
-    const width = img.naturalWidth || img.width;
-    const height = img.naturalHeight || img.height;
-    const longEdge = Math.max(width, height);
-    if (longEdge <= 3000) return { image: img, blob: sourceBlob, mime: sourceType };
-    const scale = 3000 / longEdge;
-    const out = document.createElement("canvas");
-    out.width = Math.max(1, Math.round(width * scale));
-    out.height = Math.max(1, Math.round(height * scale));
-    out.getContext("2d").drawImage(img, 0, 0, out.width, out.height);
-    const blob = await new Promise((resolve, reject) => {
-      out.toBlob((next) => next ? resolve(next) : reject(new Error("Could not store photo")), "image/jpeg", 0.92);
+    return readFileBufferWithReader(file);
+  }
+
+  function readFileBufferWithReader(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(reader.error || new Error("Could not read photo"));
+      reader.readAsArrayBuffer(file);
     });
-    return { image: img, blob, mime: "image/jpeg" };
+  }
+
+  function isHeic(file, type) {
+    const name = (file && file.name) || "";
+    return /image\/hei[cf]/i.test(type || "") || /\.hei[cf]$/i.test(name);
+  }
+
+  async function decodePhoto(blob) {
+    if (window.createImageBitmap) {
+      try {
+        return await createImageBitmap(blob, { imageOrientation: "from-image" });
+      } catch (err) {}
+    }
+    const url = URL.createObjectURL(blob);
+    try {
+      const img = await loadImage(url);
+      if (img.decode) {
+        try { await img.decode(); } catch (err) {}
+      }
+      return img;
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+
+  function photoSize(img) {
+    return {
+      width: img.naturalWidth || img.width,
+      height: img.naturalHeight || img.height
+    };
+  }
+
+  async function storeChosenPhoto(file) {
+    const buffer = await readFileBuffer(file);
+    const sourceType = file.type || "image/jpeg";
+    const sourceBlob = new Blob([buffer], { type: sourceType || "application/octet-stream" });
+    const decoded = await decodePhoto(sourceBlob);
+    const size = photoSize(decoded);
+    const pixels = size.width * size.height;
+    const longEdge = Math.max(size.width, size.height);
+    const heic = isHeic(file, sourceType);
+    const needsResize = longEdge > 3000 || pixels > 16000000;
+    if (!heic && !needsResize) {
+      return { image: decoded, blob: sourceBlob, mime: sourceType || "image/jpeg" };
+    }
+    let scale = 1;
+    if (longEdge > 3000) scale = 3000 / longEdge;
+    if (size.width * scale * size.height * scale > 16000000) {
+      scale = Math.sqrt(16000000 / pixels);
+    }
+    const out = document.createElement("canvas");
+    out.width = Math.max(1, Math.round(size.width * scale));
+    out.height = Math.max(1, Math.round(size.height * scale));
+    out.getContext("2d").drawImage(decoded, 0, 0, out.width, out.height);
+    if (decoded.close) decoded.close();
+    const blob = await canvasToBlob(out, "image/jpeg", 0.92);
+    const previewUrl = URL.createObjectURL(blob);
+    try {
+      const image = await loadImage(previewUrl);
+      return { image, blob, mime: "image/jpeg" };
+    } finally {
+      URL.revokeObjectURL(previewUrl);
+    }
+  }
+
+  function fitMobileViewport() {
+    if (!window.matchMedia("(max-width: 859px)").matches) return;
+    if (window.CSS && CSS.supports && CSS.supports("height", "100svh")) {
+      document.documentElement.style.removeProperty("--app-height");
+      return;
+    }
+    document.documentElement.style.setProperty("--app-height", window.innerHeight + "px");
   }
 
   function bindCanvas() {
+    const blockPageGesture = (event) => event.preventDefault();
+    canvas.addEventListener("gesturestart", blockPageGesture);
+    canvas.addEventListener("gesturechange", blockPageGesture);
+    document.querySelector(".preview-pane").addEventListener("gesturestart", blockPageGesture);
     canvas.addEventListener("pointerdown", (event) => {
       hideCropHint(false);
-      canvas.setPointerCapture(event.pointerId);
+      try { canvas.setPointerCapture(event.pointerId); } catch (err) {}
       state.pointers.set(event.pointerId, canvasPoint(event));
       if (state.pointers.size === 1) {
         state.dragging = true;
@@ -695,6 +782,9 @@
   }
 
   async function init() {
+    fitMobileViewport();
+    window.addEventListener("resize", fitMobileViewport);
+    window.addEventListener("orientationchange", fitMobileViewport);
     await document.fonts.ready;
     await Promise.all([
       document.fonts.load('700 44px "Fredoka"'),

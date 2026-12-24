@@ -145,13 +145,19 @@ h1 {
 
 @media (max-width: 859px) {
   html, body {
+    height: 100vh;
     height: 100svh;
+    height: var(--app-height, 100svh);
     overflow: hidden;
+    overscroll-behavior: none;
   }
   body {
     display: flex;
     flex-direction: column;
     padding-bottom: 0;
+    position: fixed;
+    inset: 0;
+    width: 100%;
   }
   .top { display: none; }
   .layout {
@@ -167,21 +173,26 @@ h1 {
     top: 0;
     left: 0;
     right: 0;
+    height: 61vh;
     height: 61svh;
+    height: calc(var(--app-height, 100svh) * 0.61);
     z-index: 10;
     overflow: hidden;
     background: var(--paper);
     padding-top: env(safe-area-inset-top);
+    touch-action: none;
   }
   .preview-stick {
     height: 100%;
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
-    padding: 11px 12px 8px;
+    padding: 11px max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
   }
   .card-stack {
+    height: calc((50vh - 52px) * 1.2);
     height: calc((50svh - 52px) * 1.2);
+    height: calc((var(--app-height, 100svh) * 0.5 - 52px) * 1.2);
     width: auto;
     max-width: 86vw;
     margin-top: 0;
@@ -191,11 +202,16 @@ h1 {
     transform: translate(18%, 2%) rotate(8deg);
   }
   .controls {
+    margin-top: 61vh;
     margin-top: 61svh;
+    margin-top: calc(var(--app-height, 100svh) * 0.61);
+    height: 39vh;
     height: 39svh;
+    height: calc(var(--app-height, 100svh) * 0.39);
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
-    padding: 10px 12px 24px;
+    overscroll-behavior: contain;
+    padding: 10px max(12px, env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
   }
 }
 
@@ -280,6 +296,7 @@ h1 {
   border-radius: 10px;
   padding: 10px;
   font: inherit;
+  font-size: 16px;
   background: white;
 }
 .field textarea { min-height: 72px; resize: vertical; }
