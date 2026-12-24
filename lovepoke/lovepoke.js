@@ -176,7 +176,10 @@
     { id: "gold-purple", label: "Gold Purple", twoTone: [[238, 189, 87], [53, 24, 78]] },
     { id: "pink-teal", label: "Pink Teal", twoTone: [[252, 163, 183], [1, 74, 81]] },
     { id: "pale-navy", label: "Pale Navy", twoTone: [[251, 231, 158], [6, 40, 101]] },
-    { id: "lagoon", label: "Lagoon", twoTone: [[118, 234, 169], [3, 107, 110]] }
+    { id: "lagoon", label: "Lagoon", twoTone: [[118, 234, 169], [3, 107, 110]] },
+    { id: "rose-gold", label: "Rose Gold", twoTone: [[232, 140, 158], [212, 160, 74]] },
+    { id: "ruby-blush", label: "Ruby Blush", twoTone: [[140, 16, 42], [255, 196, 204]] },
+    { id: "lilac-silver", label: "Lilac Silver", twoTone: [[196, 164, 232], [214, 218, 224]] }
   ];
 
   const PANELS = [

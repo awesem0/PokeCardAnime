@@ -47,6 +47,7 @@ for _id in [
     "nightfall", "orange-yellow", "sunrise", "wake-up", "silver-burgundy",
     "peach-indigo", "lavender-teal", "coral-green", "ice-rust", "gold-purple",
     "pink-teal", "pale-navy", "lagoon",
+    "rose-gold", "ruby-blush", "lilac-silver",
 ]:
     BORDERS[_id] = "two"
 TWO_TONE = {
@@ -63,6 +64,9 @@ TWO_TONE = {
     "pink-teal": [(252, 163, 183), (1, 74, 81)],
     "pale-navy": [(251, 231, 158), (6, 40, 101)],
     "lagoon": [(118, 234, 169), (3, 107, 110)],
+    "rose-gold": [(232, 140, 158), (212, 160, 74)],
+    "ruby-blush": [(140, 16, 42), (255, 196, 204)],
+    "lilac-silver": [(196, 164, 232), (214, 218, 224)],
 }
 GRADIENTS = {}
 PANELS = {
