@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>CustomCard Designer · AdventureIDLab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Allerta+Stencil&family=Anton&family=Audiowide&family=Bebas+Neue&family=Black+Ops+One&family=Bungee&family=Caveat:wght@400;700&family=Cinzel:wght@400;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Dancing+Script:wght@400;700&family=EB+Garamond:ital,wght@0,500;0,700;1,500&family=Exo+2:ital,wght@0,500;0,700;1,500&family=Fredoka:wght@500;700&family=Great+Vibes&family=IBM+Plex+Mono:ital,wght@0,400;0,700;1,400&family=Inter:ital,wght@0,400;0,700;1,400&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,500;0,700;1,500&family=Merriweather:ital,wght@0,400;0,700;1,400&family=Montserrat:ital,wght@0,500;0,700;1,500&family=Nunito:ital,wght@0,500;0,800;1,500&family=Orbitron:wght@500;700&family=Oswald:wght@400;600&family=Pacifico&family=Pirata+One&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Poppins:ital,wght@0,500;0,700;1,500&family=Rajdhani:wght@500;700&family=Righteous&family=Roboto:ital,wght@0,400;0,700;1,400&family=Roboto+Mono:ital,wght@0,400;0,700;1,400&family=Sacramento&family=Satisfy&family=Share+Tech+Mono&family=Source+Code+Pro:ital,wght@0,500;0,700;1,500&family=Source+Sans+3:ital,wght@0,500;0,700;1,500&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Special+Elite&family=Stardos+Stencil:wght@400;700&family=Work+Sans:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="customcard.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <p class="eyebrow">AdventureIDLab</p>
+      <h1>CustomCard</h1>
+    </div>
+    <div class="side-tabs" role="tablist" aria-label="Card side">
+      <button type="button" id="tabFront" class="tab is-on" role="tab" aria-selected="true">Front</button>
+      <button type="button" id="tabBack" class="tab" role="tab" aria-selected="false">Back</button>
+      <button type="button" id="flipBtn" class="ghost-sm">Flip</button>
+    </div>
+    <div class="top-actions">
+      <button type="button" id="undoBtn" class="ghost-sm" aria-label="Undo">Undo</button>
+      <button type="button" id="redoBtn" class="ghost-sm" aria-label="Redo">Redo</button>
+      <button type="button" id="orientBtn" class="ghost-sm">Landscape</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="stage-wrap" aria-label="Card editor">
+      <div class="flip-scene" id="flipScene">
+        <div class="card-stage" id="cardStage">
+          <canvas id="cardCanvas" width="1011" height="638" aria-label="Card canvas"></canvas>
+          <div id="safeGuide" class="safe-guide" aria-hidden="true"></div>
+          <div id="handles" class="handles" hidden>
+            <span class="handle nw" data-h="nw"></span>
+            <span class="handle ne" data-h="ne"></span>
+            <span class="handle sw" data-h="sw"></span>
+            <span class="handle se" data-h="se"></span>
+            <span class="handle rot" data-h="rot"></span>
+          </div>
+        </div>
+      </div>
+      <p class="stage-hint" id="stageHint">Drag to move · Pinch to scale · Twist to rotate</p>
+    </section>
+  </main>
+
+  <nav class="toolbar" aria-label="Editor tools">
+    <button type="button" data-sheet="templates">Templates</button>
+    <button type="button" data-sheet="add">Add</button>
+    <button type="button" data-sheet="style">Style</button>
+    <button type="button" data-sheet="layers">Layers</button>
+    <button type="button" data-sheet="colour">Colour</button>
+    <button type="button" data-sheet="submit" class="submit-tab">Submit</button>
+  </nav>
+
+  <div id="sheet" class="sheet" hidden>
+    <div class="sheet-card">
+      <div class="sheet-head">
+        <h2 id="sheetTitle">Tools</h2>
+        <button type="button" id="closeSheet" class="ghost-sm">Close</button>
+      </div>
+      <div id="sheetBody" class="sheet-body"></div>
+    </div>
+  </div>
+
+  <div id="tips" class="modal" hidden>
+    <div class="modal-card">
+      <h2>Design your PVC card</h2>
+      <ol>
+        <li>Pick a template or start blank.</li>
+        <li>Use Front and Back, then Flip to preview.</li>
+        <li>Drag, pinch and twist objects. The dashed line is the 1.5 mm safe area.</li>
+        <li>Submit with your name, email and Etsy order number.</li>
+      </ol>
+      <button type="button" id="tipsDone" class="submit">Start designing</button>
+    </div>
+  </div>
+
+  <div id="confirmModal" class="modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <h2 id="confirmTitle">Card submitted</h2>
+      <p>Thanks for designing your CustomCard.</p>
+      <p class="order-ref" id="orderRef"></p>
+      <p>Keep this reference with your Etsy order.</p>
+      <button type="button" id="copyRef" class="ghost">Copy code</button>
+      <a class="etsy" href="https://adventureidlab.etsy.com" target="_blank" rel="noopener noreferrer">Open Etsy shop</a>
+      <button type="button" id="closeModal" class="submit">Done</button>
+    </div>
+  </div>
+
+  <input id="photoInput" type="file" accept="image/png,image/jpeg,image/webp,image/heic,image/heif,.heic,.heif,.png,.jpg,.jpeg,.webp" hidden>
+  <input id="bgInput" type="file" accept="image/png,image/jpeg,image/webp,image/heic,image/heif,.heic,.heif,.png,.jpg,.jpeg,.webp" hidden>
+
+  <script src="codes.js"></script>
+  <script src="artifacts.js"></script>
+  <script src="templates.js"></script>
+  <script src="customcard.js"></script>
+</body>
+</html>
