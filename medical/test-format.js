@@ -57,6 +57,14 @@ const live = fmt.buildUrl('https://awesem0.github.io/PokeCardAnime/medical/', ex
 assert.ok(live.length <= 250, 'typical URL length ' + live.length);
 assert.ok(live.includes('#MEDICAL-ID~'));
 
+const spaced = fmt.buildUrl('https://awesem0.github.io/PokeCardAnime/medical/', {
+  ...example,
+  c: 'Type 1 Diabetes, Asthma',
+  a: 'Penicillin, Peanuts',
+  m: 'Insulin, Inhaler'
+});
+assert.strictEqual(spaced, live);
+
 console.log('format tests passed');
 console.log('example fragment:', fragment);
 console.log('example live URL length:', live.length);
