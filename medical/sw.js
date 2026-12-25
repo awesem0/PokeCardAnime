@@ -1,4 +1,4 @@
-var CACHE = 'medical-id-v3';
+var CACHE = 'medical-id-v4';
 var ASSETS = [
   './',
   './index.html',
@@ -6,7 +6,8 @@ var ASSETS = [
   './medical.js',
   './format.js',
   './manifest.json',
-  './icon.svg'
+  './icon.svg',
+  './fonts/InterVariable.woff2'
 ];
 
 self.addEventListener('install', function (event) {
