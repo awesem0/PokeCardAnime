@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#b00020">
+  <title>Make a Medical ID link</title>
+  <link rel="stylesheet" href="medical.css">
+  <link rel="stylesheet" href="make.css">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+</head>
+<body>
+  <header class="hero">
+    <p class="brand">AdventureIDLab</p>
+    <h1>MAKE MEDICAL ID</h1>
+    <p class="privacy">This form builds a private link and QR code. Details stay in the URL fragment.</p>
+  </header>
+
+  <main class="maker">
+    <form id="makeForm" class="block">
+      <label>Full name <input name="n" autocomplete="name" value="Jane Example"></label>
+      <label>Date of birth <input name="dob" placeholder="DD/MM/YYYY" value="01/01/1980"></label>
+      <label>Blood type <input name="bt" placeholder="O+" value="O+"></label>
+      <label>Conditions <input name="c" placeholder="Comma separated" value="Type 1 Diabetes, Asthma"></label>
+      <label>Allergies <input name="a" placeholder="Comma separated" value="Penicillin, Peanuts"></label>
+      <label>Medications <input name="m" placeholder="Comma separated" value="Insulin, Inhaler"></label>
+      <label>Emergency contact <input name="ice" placeholder="Name, relation, phone" value="John (Husband) 07700900123"></label>
+      <label>GP / doctor <input name="gp" placeholder="Surgery and phone" value="Example Surgery 01632960000"></label>
+      <label>Card image id <input name="card" placeholder="example" value="example"></label>
+      <button type="submit" class="call-btn">Build QR code</button>
+    </form>
+
+    <section class="block result">
+      <h2>QR code</h2>
+      <p id="qrMeta" class="missing">Fill the form and build a code.</p>
+      <canvas id="qrCanvas" width="320" height="320" aria-label="Medical ID QR code"></canvas>
+      <p class="url-label">Profile URL</p>
+      <textarea id="profileUrl" readonly rows="5"></textarea>
+      <p class="actions">
+        <a id="openProfile" class="call-btn secondary" href="./">Open profile</a>
+        <button type="button" id="downloadBtn" class="call-btn" disabled>Download PNG</button>
+      </p>
+    </section>
+  </main>
+
+  <script src="vendor/qrcode.js"></script>
+  <script src="vendor/qrcode_UTF8.js"></script>
+  <script src="format.js"></script>
+  <script src="make.js"></script>
+</body>
+</html>
