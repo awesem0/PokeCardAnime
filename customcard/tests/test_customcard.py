@@ -112,8 +112,10 @@ def main():
                   productType: payload.productType,
                   testOrder: payload.testOrder,
                   contentType: options.headers['Content-Type'],
-                  hasFront: Array.isArray(payload.imageBytes) && payload.imageBytes.length > 100,
-                  hasBack: Array.isArray(payload.originalImageBytes) && payload.originalImageBytes.length > 100,
+                  hasFront: typeof payload.imageBase64 === "string" && payload.imageBase64.length > 100,
+                  hasBack: typeof payload.originalImageBase64 === "string" && payload.originalImageBase64.length > 100,
+                  signedFront: Array.isArray(payload.imageBytes),
+                  signedBack: Array.isArray(payload.originalImageBytes),
                   name: payload.name,
                   orderNumber: payload.orderNumber
                 };
@@ -133,6 +135,11 @@ def main():
             assert mock["testOrder"] is True
             assert mock["contentType"].startswith("text/plain")
             assert mock["hasFront"] and mock["hasBack"]
+            assert mock["signedFront"] is False and mock["signedBack"] is False
+            front = __import__("base64").b64decode(payload["imageBase64"])
+            back = __import__("base64").b64decode(payload["originalImageBase64"])
+            assert png_size(front) in ALLOWED
+            assert png_size(back) in ALLOWED
             print("mocked submit", mock, "ref", ref)
 
             browser.close()
