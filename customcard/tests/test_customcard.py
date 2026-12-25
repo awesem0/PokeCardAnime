@@ -66,7 +66,7 @@ def main():
         with sync_playwright() as p:
             browser = p.chromium.launch(channel="chrome", headless=True)
             page = browser.new_page(viewport={"width": 390, "height": 844})
-            page.goto("http://127.0.0.1:8765/customcard/?test=1", wait_until="networkidle")
+            page.goto("http://127.0.0.1:8765/customcard/?test=1&edit=1", wait_until="networkidle")
             page.wait_for_function("() => window.CustomCard && window.CustomCard.state")
             if page.locator("#tips").is_visible():
                 page.click("#tipsDone")
@@ -126,6 +126,10 @@ def main():
             mock = page.evaluate("() => window.__mockPayload")
             assert ref == "TEST-K4821", ref
             assert mock["productType"] == "CustomCard"
+            payload = page.evaluate("() => JSON.parse(window.__mockRequest.options.body)")
+            assert payload["cardStyle"] == "master_gold"
+            assert payload["originalMimeType"] == "image/png"
+            assert "CustomCard" in payload["message"]
             assert mock["testOrder"] is True
             assert mock["contentType"].startswith("text/plain")
             assert mock["hasFront"] and mock["hasBack"]

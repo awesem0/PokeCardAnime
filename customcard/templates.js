@@ -92,31 +92,38 @@
 
   function idFront(opts) {
     const o = opts;
-    return side(bg(o.bgMode || "split", o.paper || "#f7f4ee", o.accent || "#1d4e89", { split: 0.28, angle: 90 }), [
-      shape("rect", 0, 0, 1011, 150, { fill: o.accent || "#1d4e89" }),
-      artifact(o.icon || "icon-idcard", 36, 28, 90, 90, { color: "#ffffff" }),
-      text(o.org || "ORGANISATION", 140, 36, 620, 40, { size: 22, color: "#f4efe6", letterSpacing: 3, bold: true }),
-      text(o.title || "STAFF", 140, 78, 620, 52, { size: 40, color: "#ffffff", font: o.titleFont || "Oswald" }),
-      frame(48, 190, 250, 300, { frame: o.frame || "rect" }),
-      text(o.name || "Alex Morgan", 330, 200, 630, 56, { size: 40, font: "Playfair Display" }),
-      text(o.role || "Role title", 330, 262, 630, 40, { size: 24, color: o.accent || "#1d4e89", bold: false }),
-      text(o.line1 || "ID  10482", 330, 320, 630, 34, { size: 22, bold: false, font: "IBM Plex Mono" }),
-      text(o.line2 || "Valid through 2027", 330, 358, 630, 34, { size: 20, bold: false }),
-      artifact(o.badge || "holo-seal", 860, 470, 110, 110),
-      text(o.footer || "If found, please return to reception", 48, 560, 780, 36, { size: 16, bold: false, color: "#4a5562" })
+    const accent = o.accent || "#1c3348";
+    const paper = o.paper || "#f6f1e8";
+    return side(bg("solid", paper), [
+      shape("rect", 0, 0, 1011, 638, { fill: paper }),
+      shape("rect", 0, 0, 18, 638, { fill: accent }),
+      shape("rect", 18, 0, 993, 132, { fill: accent }),
+      artifact(o.icon || "icon-idcard", 48, 28, 76, 76, { color: "#f6f1e8" }),
+      text(o.org || "ORGANISATION", 144, 30, 700, 28, { size: 16, color: "#f3e6cf", letterSpacing: 3.2, bold: true }),
+      text(o.title || "STAFF", 144, 60, 700, 52, { size: 42, color: "#ffffff", font: o.titleFont || "Oswald" }),
+      frame(52, 168, 248, 312, { frame: o.frame || "rect", fill: "#e7dfd2" }),
+      text(o.name || "Alex Morgan", 332, 188, 620, 58, { size: 40, font: "Playfair Display", color: "#1b2430" }),
+      text(o.role || "Role title", 332, 252, 620, 34, { size: 22, color: accent, bold: false, letterSpacing: 0.4 }),
+      shape("rect", 332, 300, 88, 3, { fill: accent }),
+      text(o.line1 || "ID  10482", 332, 322, 500, 32, { size: 20, bold: false, font: "IBM Plex Mono", color: "#334155" }),
+      text(o.line2 || "Valid through 2027", 332, 358, 500, 30, { size: 18, bold: false, color: "#5c6b7a" }),
+      artifact(o.badge || "holo-seal", 848, 468, 112, 112),
+      text(o.footer || "If found, please return to reception", 52, 560, 760, 32, { size: 15, bold: false, color: "#6b7280" })
     ]);
   }
 
   function idBack(opts) {
     const o = opts;
-    return side(bg("solid", o.paper || "#f7f4ee"), [
-      artifact("magstripe", 0, 36, 1011, 90),
-      text(o.backTitle || "CARD HOLDER", 48, 150, 600, 36, { size: 18, letterSpacing: 2, color: "#4a5562" }),
-      artifact("signature", 48, 190, 520, 90),
-      text(o.terms || "This card remains the property of the issuer. Report loss immediately.", 48, 300, 620, 80, { size: 18, bold: false }),
-      artifact("barcode", 48, 420, 520, 140, { artifactText: o.code || "ADL-1001" }),
-      artifact("qr-shop", 780, 400, 170, 170),
-      artifact("emv-chip", 780, 180, 150, 110)
+    const paper = o.paper || "#f6f1e8";
+    const ink = paper === "#1a1a1a" || paper === "#111827" ? "#f6f1e8" : "#1b2430";
+    return side(bg("solid", paper), [
+      artifact("magstripe", 0, 28, 1011, 78),
+      text(o.backTitle || "CARD HOLDER", 48, 128, 560, 28, { size: 14, letterSpacing: 2.4, color: ink, bold: true }),
+      artifact("signature", 48, 160, 500, 78),
+      artifact("emv-chip", 780, 132, 168, 118),
+      text(o.terms || "This card remains the property of the issuer. Report loss immediately.", 48, 262, 680, 70, { size: 17, bold: false, color: ink }),
+      artifact("barcode", 48, 360, 560, 150, { artifactText: o.code || "ADL-1001" }),
+      artifact("qr-shop", 800, 400, 150, 150)
     ]);
   }
 

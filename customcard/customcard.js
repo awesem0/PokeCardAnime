@@ -7,8 +7,8 @@
   const CARD_MM_LONG = 85.6;
   const AUTOSAVE_KEY = "customcard-draft-v1";
   const TIPS_KEY = "customcard-tips-seen";
-  // PLACEHOLDER: paste the deployed CustomCard Apps Script web app URL here after deploy.
-  const SCRIPT_URL = "PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE";
+  // Live LovePoke Gold Apps Script. CustomCard reuses this deployed web app.
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzYJPT6YLTYpMx0O9-T8BaDNQHFBZUw581jJrI7U9XzbuYlKYTipnpf8PQT8frRo2Bp/exec";
 
   const FONTS = [
     { id: "Inter", group: "Sans" }, { id: "Roboto", group: "Sans" }, { id: "Montserrat", group: "Sans" },
@@ -739,6 +739,8 @@
   function updateChrome() {
     document.getElementById("tabFront").classList.toggle("is-on", state.side === "front");
     document.getElementById("tabBack").classList.toggle("is-on", state.side === "back");
+    const sideLabel = document.getElementById("sideLabel");
+    if (sideLabel) sideLabel.textContent = state.side === "back" ? "Back" : "Front";
     document.getElementById("tabFront").setAttribute("aria-selected", state.side === "front" ? "true" : "false");
     document.getElementById("tabBack").setAttribute("aria-selected", state.side === "back" ? "true" : "false");
     document.getElementById("undoBtn").disabled = !state.history.length;
@@ -793,8 +795,17 @@
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "tile";
-        btn.innerHTML = `<strong>${tpl.name}</strong><span>${tpl.category} · ${tpl.orientation}</span>`;
-        btn.onclick = () => { applyTemplate(tpl.id); document.getElementById("sheet").hidden = true; };
+        const thumb = document.createElement("canvas");
+        thumb.width = 320;
+        thumb.height = tpl.orientation === "portrait" ? 506 : 202;
+        btn.append(thumb);
+        const title = document.createElement("strong");
+        title.textContent = tpl.name;
+        const meta = document.createElement("span");
+        meta.textContent = `${tpl.category} · ${tpl.orientation}`;
+        btn.append(title, meta);
+        paintTemplateThumb(tpl, thumb);
+        btn.onclick = () => { applyTemplate(tpl.id); document.getElementById("sheet").hidden = true; showEditor(); };
         grid.appendChild(btn);
       });
     }
@@ -1099,10 +1110,6 @@
     return () => clearInterval(timer);
   }
 
-  function isPlaceholderUrl(url) {
-    return !url || url.indexOf("PASTE_YOUR_APPS_SCRIPT") !== -1;
-  }
-
   async function submitOrder() {
     const status = document.getElementById("submitStatus");
     const btn = document.getElementById("submitBtn");
@@ -1125,7 +1132,7 @@
       const frontBytes = await blobToSignedBytes(frontBlob);
       const backBytes = await blobToSignedBytes(backBlob);
       const size = cardSize();
-      const fields = {
+      const designJson = JSON.stringify({
         productType: "CustomCard",
         name,
         email,
@@ -1134,28 +1141,41 @@
         orientation: state.orientation,
         width: size.w,
         height: size.h,
-        testOrder: isTest
-      };
+        design: snapshot()
+      });
       const payload = {
+        productType: "CustomCard",
+        cardStyle: "master_gold",
         orderNumber,
         leftName: name,
-        rightName: "CustomCard",
+        rightName: email,
         style: "CustomCard",
         occasion: orderNumber,
-        message: JSON.stringify({ ...fields, design: snapshot() }),
+        title: `${isTest ? "TEST " : ""}CustomCard · ${name}`,
+        hpYear: orderNumber,
+        insetLine1: email,
+        insetLine2: orderNumber,
+        abilityTitle: state.orientation,
+        abilityText: notes || "CustomCard order",
+        attackTitle: "CustomCard",
+        attackText: `${name} · ${email}`,
+        bottomMessage: notes,
+        message: designJson,
         backMessage: notes,
+        name,
+        email,
+        notes,
+        orientation: state.orientation,
+        testOrder: isTest,
+        crop: { width: size.w, height: size.h },
         imageBytes: frontBytes,
         mimeType: "image/png",
         filename: `${isTest ? "TEST " : ""}front.png`,
         originalImageBytes: backBytes,
         originalMimeType: "image/png",
-        originalFilename: `${isTest ? "TEST " : ""}back.png`,
-        ...fields
+        originalFilename: `${isTest ? "TEST " : ""}back.png`
       };
       const endpoint = window.CUSTOMCARD_SCRIPT_URL || SCRIPT_URL;
-      if (isPlaceholderUrl(endpoint) && !window.__customCardMockFetch) {
-        throw new Error("Apps Script URL is still a placeholder");
-      }
       const fetcher = window.__customCardMockFetch || fetch;
       const response = await fetcher(endpoint, {
         method: "POST",
@@ -1165,15 +1185,14 @@
       const result = await response.json();
       if (result.status !== "success") throw new Error(result.message || "Submit failed");
       stopWait();
-      document.getElementById("orderRef").textContent = result.orderRef || "";
+      const shownRef = result.orderRef || result.sceneUrl || "";
+      document.getElementById("orderRef").textContent = shownRef;
       document.getElementById("confirmModal").hidden = false;
       status.textContent = "Saved. Keep the order reference with your Etsy order.";
       window.__lastSubmit = { result, payloadSummary: { filename: payload.filename, productType: payload.productType, testOrder: payload.testOrder, width: size.w, height: size.h } };
     } catch (err) {
       stopWait();
-      status.textContent = err && err.message === "Apps Script URL is still a placeholder"
-        ? "The Apps Script URL is still a placeholder. Deploy the script, then paste the URL into customcard.js."
-        : "Please try submitting again.";
+      status.textContent = "Please try submitting again.";
     } finally {
       stopWait();
       btn.disabled = false;
@@ -1338,12 +1357,66 @@
       document.getElementById("tips").hidden = true;
       try { localStorage.setItem(TIPS_KEY, "1"); } catch (err) {}
     };
+    document.getElementById("startDesign").onclick = () => {
+      showEditor();
+      try {
+        if (!localStorage.getItem(TIPS_KEY)) document.getElementById("tips").hidden = false;
+      } catch (err) {
+        document.getElementById("tips").hidden = false;
+      }
+    };
+    document.getElementById("browseTemplates").onclick = () => {
+      showEditor();
+      openSheet("templates");
+    };
+    document.getElementById("homeBtn").onclick = showLanding;
     window.addEventListener("keydown", (event) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "z") {
         event.preventDefault();
         if (event.shiftKey) redo(); else undo();
       }
     });
+  }
+
+  function showEditor() {
+    document.getElementById("landing").hidden = true;
+    document.getElementById("app").hidden = false;
+    scheduleRender();
+  }
+
+  function showLanding() {
+    document.getElementById("app").hidden = true;
+    document.getElementById("landing").hidden = false;
+    paintHero();
+  }
+
+  async function paintSide(target, side, orientation, guides) {
+    const w = orientation === "portrait" ? PORT_W : LAND_W;
+    const h = orientation === "portrait" ? PORT_H : LAND_H;
+    target.width = w;
+    target.height = h;
+    for (const layer of side.layers) await ensureLayerAsset(layer);
+    if (side.bg && side.bg.imageSrc) {
+      try { imageCache.set(side.bg.imageSrc, await loadHtmlImage(side.bg.imageSrc)); } catch (err) {}
+    }
+    renderSide(target.getContext("2d"), side, w, h, !!guides);
+  }
+
+  async function paintTemplateThumb(tpl, canvas) {
+    try {
+      const off = document.createElement("canvas");
+      await paintSide(off, tpl.front, tpl.orientation || "landscape", false);
+      const ctxThumb = canvas.getContext("2d");
+      ctxThumb.clearRect(0, 0, canvas.width, canvas.height);
+      ctxThumb.drawImage(off, 0, 0, canvas.width, canvas.height);
+    } catch (err) {}
+  }
+
+  async function paintHero() {
+    const canvas = document.getElementById("heroCanvas");
+    if (!canvas) return;
+    const tpl = window.CustomCardTemplates.cloneTemplate("staff-id");
+    await paintSide(canvas, tpl.front, "landscape", false);
   }
 
   async function init() {
@@ -1356,12 +1429,16 @@
       render();
       updateChrome();
     }
-    try {
-      if (!localStorage.getItem(TIPS_KEY)) document.getElementById("tips").hidden = false;
-    } catch (err) {
-      document.getElementById("tips").hidden = false;
-    }
     await document.fonts.ready;
+    await paintHero();
+    const params = new URLSearchParams(location.search);
+    if (params.get("edit") === "1" || restored) showEditor();
+    else showLanding();
+    try {
+      if (!localStorage.getItem(TIPS_KEY) && !document.getElementById("app").hidden) {
+        document.getElementById("tips").hidden = false;
+      }
+    } catch (err) {}
   }
 
   window.CustomCard = {
@@ -1373,7 +1450,9 @@
     setOrientation,
     cardSize,
     SCRIPT_URL,
-    snapshot
+    snapshot,
+    showEditor,
+    paintTemplateThumb
   };
 
   init().catch((err) => {
