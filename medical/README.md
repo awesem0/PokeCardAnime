@@ -20,6 +20,7 @@ Rules:
 - Fields are separated by `~`.
 - Each field is `key=value`.
 - Values are human-readable. Spaces are `%20`. `/`, `+`, commas, and parentheses stay unencoded so a phone scanner preview can still be read with no internet.
+- Condition, allergy, and medication lists are stored without spaces after commas, so a typical profile stays compact.
 - The parser also accepts unencoded spaces and percent-encoded `/`, `+`, and commas.
 - Unknown keys are ignored. Missing keys are shown as not listed.
 - `~`, `#`, and `=` inside a value must be percent-encoded.

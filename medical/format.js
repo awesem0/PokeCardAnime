@@ -69,11 +69,19 @@
     return { ok: true, reason: '', fields: fields };
   }
 
+  function compactValue(key, value) {
+    var text = String(value == null ? '' : value).trim();
+    if (key === 'c' || key === 'a' || key === 'm') {
+      return splitList(text).join(',');
+    }
+    return text;
+  }
+
   function buildFragment(fields) {
     var src = fields || {};
     var parts = [PREFIX];
     KEYS.forEach(function (key) {
-      var value = String(src[key] == null ? '' : src[key]).trim();
+      var value = compactValue(key, src[key]);
       if (!value) return;
       parts.push(key + '=' + encodeValue(value));
     });

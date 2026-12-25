@@ -1,4 +1,4 @@
-var CACHE = 'medical-id-v1';
+var CACHE = 'medical-id-v2';
 var ASSETS = [
   './',
   './index.html',
