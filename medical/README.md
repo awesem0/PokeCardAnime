@@ -1,6 +1,6 @@
-# AdventureIDLab Medical ID
+# Medical ID
 
-Static, private Medical ID page for printed AdventureIDLab cards.
+Static, private Medical ID page for printed cards.
 
 Live profile: https://awesem0.github.io/PokeCardAnime/medical/
 
@@ -8,10 +8,12 @@ Generator: https://awesem0.github.io/PokeCardAnime/medical/make.html
 
 This folder is a standalone GitHub Pages site, same hosting as `/lovepoke/` and `/customcard/`. The buyer's medical details are stored **only** in the URL fragment after `#`. Browsers do not send the fragment to the server.
 
+The profile page draws the card from those link details. There are no stored card images.
+
 ## Fragment format
 
 ```
-https://awesem0.github.io/PokeCardAnime/medical/#MEDICAL-ID~n=Jane%20Example~dob=01/01/1980~bt=O+~c=Type%201%20Diabetes,Asthma~a=Penicillin,Peanuts~m=Insulin,Inhaler~ice=John%20(Husband)%2007700900123~gp=Example%20Surgery%2001632960000~card=example
+https://awesem0.github.io/PokeCardAnime/medical/#MEDICAL-ID~n=Jane%20Example~dob=01/01/1980~bt=O+~c=Type%201%20Diabetes,Asthma~a=Penicillin,Peanuts~m=Insulin,Inhaler~ice=John%20(Husband)%2007700900123~gp=Example%20Surgery%2001632960000
 ```
 
 Rules:
@@ -23,6 +25,7 @@ Rules:
 - Condition, allergy, and medication lists are stored without spaces after commas, so a typical profile stays compact.
 - The parser also accepts unencoded spaces and percent-encoded `/`, `+`, and commas.
 - Unknown keys are ignored. Missing keys are shown as not listed.
+- Older links may still include `card=<id>`. That field is ignored.
 - `~`, `#`, and `=` inside a value must be percent-encoded.
 - This is not Base64.
 
@@ -36,19 +39,14 @@ Rules:
 | `m` | Medications, comma separated |
 | `ice` | Emergency contact, including a phone number if possible |
 | `gp` | GP or surgery, including a phone number if possible |
-| `card` | Card image id. `example` loads `cards/example.png` |
 
-A typical full profile URL is about 248 characters.
+A typical full profile URL is under 250 characters.
 
 ## QR codes
 
-`make.html` uses the local `vendor/qrcode.js` library (MIT, Kazuhiko Arase). Error correction is **L**. A typical profile on this GitHub Pages host is QR version 10, because version 8 holds at most 192 bytes and the live URL is already 248 characters. Keep extra wording short if you need a smaller code.
+`make.html` uses the local `vendor/qrcode.js` library (MIT, Kazuhiko Arase). Error correction is **L**. Keep extra wording short if you need a smaller code.
 
 `demo_qr.png` is the example profile pointing at the live URL.
-
-## Card images
-
-`card=<id>` maps to `/medical/cards/<id>.png`. Ids may contain letters, numbers, `_`, and `-` only.
 
 ## Privacy
 

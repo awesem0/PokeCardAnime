@@ -8,11 +8,12 @@
   'use strict';
 
   var PREFIX = 'MEDICAL-ID';
-  var KEYS = ['n', 'dob', 'bt', 'c', 'a', 'm', 'ice', 'gp', 'card'];
+  var KEYS = ['n', 'dob', 'bt', 'c', 'a', 'm', 'ice', 'gp'];
+  var PARSE_KEYS = KEYS.concat(['card']);
 
   function emptyFields() {
     var fields = {};
-    KEYS.forEach(function (key) {
+    PARSE_KEYS.forEach(function (key) {
       fields[key] = '';
     });
     return fields;
@@ -57,9 +58,9 @@
       var eq = part.indexOf('=');
       if (eq <= 0) continue;
       var key = part.slice(0, eq).trim().toLowerCase();
-      if (KEYS.indexOf(key) === -1) continue;
+      if (PARSE_KEYS.indexOf(key) === -1) continue;
       fields[key] = decodeValue(part.slice(eq + 1)).trim();
-      seen += 1;
+      if (key !== 'card') seen += 1;
     }
 
     if (!seen && parts.length === 1) {
@@ -100,11 +101,6 @@
     return match[1].replace(/[^\d+]/g, '');
   }
 
-  function safeCardId(id) {
-    var value = String(id || '').trim();
-    return /^[a-z0-9][a-z0-9_-]{0,40}$/i.test(value) ? value : '';
-  }
-
   function splitList(text) {
     return String(text || '')
       .split(',')
@@ -119,7 +115,6 @@
     buildFragment: buildFragment,
     buildUrl: buildUrl,
     extractPhone: extractPhone,
-    safeCardId: safeCardId,
     splitList: splitList
   };
 });

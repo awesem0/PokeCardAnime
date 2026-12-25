@@ -4,44 +4,73 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#b00020">
+  <meta name="theme-color" content="#005eb8">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="description" content="AdventureIDLab Medical ID. Details are stored only in this link, never on a server.">
+  <meta name="description" content="Emergency Medical ID. Details are stored only in this card's QR code.">
   <title>Medical ID</title>
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="medical.css">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
 </head>
 <body>
-  <header class="hero">
-    <p class="brand">AdventureIDLab</p>
-    <h1>MEDICAL ID</h1>
-    <p class="privacy">Details live only in this link. Nothing is stored on a server.</p>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" focusable="false">
+          <rect x="10" y="3" width="4" height="18" rx="0.6"/>
+          <rect x="3" y="10" width="18" height="4" rx="0.6"/>
+        </svg>
+      </span>
+      <div>
+        <p class="eyebrow">Emergency record</p>
+        <h1>Medical ID</h1>
+      </div>
+    </div>
   </header>
 
   <main id="app">
-    <section id="emptyState" class="notice" hidden>
+    <section id="emptyState" class="state-card" hidden>
+      <span class="state-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h11A2.5 2.5 0 0 1 20 7.5v9A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5v-9Z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8 9h8M8 12.5h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      </span>
       <h2>Scan a Medical ID card</h2>
-      <p>Open the QR code printed on an AdventureIDLab Medical ID card. This page reads the details from the link itself, including the part after <strong>#</strong>.</p>
-      <p>If a phone has no internet, the scanner preview can still show that link text.</p>
+      <p>Open the QR code on the printed card. This page reads the details from the link itself, including everything after <strong>#</strong>.</p>
+      <p>If the phone has no internet, the scanner preview can still show that link text.</p>
     </section>
 
-    <section id="invalidState" class="notice" hidden>
+    <section id="invalidState" class="state-card" hidden>
+      <span class="state-icon warn" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 8v5.2M12 16.2h.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </span>
       <h2>This is not a Medical ID link</h2>
       <p>The address should contain <strong>#MEDICAL-ID~</strong> followed by the card details. Check that the full QR link was opened.</p>
     </section>
 
     <article id="profile" hidden>
-      <p class="kicker">Card holder</p>
+      <p class="kicker">Patient</p>
       <h2 id="personName" class="person-name">Name not listed</h2>
 
-      <section class="allergies" aria-labelledby="allergiesTitle">
-        <h3 id="allergiesTitle">ALLERGIES</h3>
-        <ul id="allergyList" class="chip-list"></ul>
-        <p id="allergyEmpty" class="missing">Not listed on this card</p>
+      <section class="alert" aria-labelledby="allergiesTitle">
+        <div class="alert-head">
+          <span class="alert-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 3.8 21 20H3L12 3.8Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 9.2v5M12 16.8h.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </span>
+          <h3 id="allergiesTitle">Allergies</h3>
+        </div>
+        <ul id="allergyList" class="alert-list"></ul>
+        <p id="allergyEmpty" class="missing">None listed on this card</p>
       </section>
 
-      <dl class="facts">
+      <section class="ice-panel">
+        <p class="section-label">Emergency contact</p>
+        <p id="iceText" class="contact-text">Not listed on this card</p>
+        <a id="callBtn" class="call-btn" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 3.8h2.3l1.2 3.1-1.5 1.1a12.4 12.4 0 0 0 6.8 6.8l1.1-1.5 3.1 1.2v2.3c0 .9-.7 1.7-1.6 1.8C10.8 19.6 4.4 13.2 3.4 5.4c-.1-.9.7-1.6 1.6-1.6Z" fill="currentColor"/></svg>
+          <span id="callBtnLabel">Call emergency contact</span>
+        </a>
+      </section>
+
+      <dl class="vitals">
         <div>
           <dt>Blood type</dt>
           <dd id="bloodType">Not listed</dd>
@@ -52,39 +81,53 @@
         </div>
       </dl>
 
-      <section class="block">
+      <section class="panel">
         <h3>Conditions</h3>
-        <ul id="conditionList" class="chip-list"></ul>
-        <p id="conditionEmpty" class="missing">Not listed on this card</p>
+        <ul id="conditionList" class="plain-list"></ul>
+        <p id="conditionEmpty" class="missing">None listed on this card</p>
       </section>
 
-      <section class="block">
+      <section class="panel">
         <h3>Medications</h3>
-        <ul id="medList" class="chip-list"></ul>
-        <p id="medEmpty" class="missing">Not listed on this card</p>
+        <ul id="medList" class="plain-list"></ul>
+        <p id="medEmpty" class="missing">None listed on this card</p>
       </section>
 
-      <section class="block">
-        <h3>Emergency contact</h3>
-        <p id="iceText" class="contact-text">Not listed on this card</p>
-        <a id="callBtn" class="call-btn" hidden>Call emergency contact</a>
-      </section>
-
-      <section class="block">
+      <section class="panel">
         <h3>GP / doctor</h3>
         <p id="gpText" class="contact-text">Not listed on this card</p>
-        <a id="gpCallBtn" class="call-btn secondary" hidden>Call GP</a>
+        <a id="gpCallBtn" class="call-btn secondary" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 3.8h2.3l1.2 3.1-1.5 1.1a12.4 12.4 0 0 0 6.8 6.8l1.1-1.5 3.1 1.2v2.3c0 .9-.7 1.7-1.6 1.8C10.8 19.6 4.4 13.2 3.4 5.4c-.1-.9.7-1.6 1.6-1.6Z" fill="currentColor"/></svg>
+          <span id="gpCallLabel">Call GP</span>
+        </a>
       </section>
 
-      <figure id="cardFigure" class="card-figure" hidden>
-        <img id="cardImage" alt="Medical ID card purchased by this holder">
-        <figcaption>Card on file for this ID</figcaption>
-      </figure>
+      <section class="card-wrap" aria-labelledby="cardTitle">
+        <h3 id="cardTitle">Printed card</h3>
+        <div class="id-card" role="img" aria-labelledby="cardName">
+          <div class="id-card-top">
+            <span class="id-card-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><rect x="10" y="3" width="4" height="18" rx="0.6"/><rect x="3" y="10" width="18" height="4" rx="0.6"/></svg>
+            </span>
+            <span>Medical ID</span>
+            <strong id="cardBlood">—</strong>
+          </div>
+          <p id="cardName" class="id-card-name">Name not listed</p>
+          <dl class="id-card-grid">
+            <div><dt>Date of birth</dt><dd id="cardDob">Not listed</dd></div>
+            <div><dt>Allergies</dt><dd id="cardAllergies">None listed</dd></div>
+            <div><dt>Conditions</dt><dd id="cardConditions">None listed</dd></div>
+            <div><dt>Emergency</dt><dd id="cardIce">Not listed</dd></div>
+          </dl>
+        </div>
+      </section>
     </article>
   </main>
 
   <footer class="foot">
-    <p>In an emergency, call local emergency services first.</p>
+    <p class="emergency-note">In an emergency, call local emergency services first.</p>
+    <p class="privacy-note">This information is stored only in the card's QR code, not on any server.</p>
+    <p class="shop-link"><a href="https://adventureidlab.etsy.com" rel="noopener noreferrer">Get your own Medical ID card</a></p>
   </footer>
 
   <script src="format.js"></script>
