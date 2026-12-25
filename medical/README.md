@@ -51,6 +51,6 @@ A typical full profile URL is under 250 characters.
 ## Privacy
 
 - No analytics
-- No CDN fonts, scripts, or images
+- No CDN fonts, scripts, or images. Inter is vendored locally under the SIL Open Font License.
 - Optional service worker caches the page after the first visit so a later scan can open offline
 - Pages are marked `noindex`

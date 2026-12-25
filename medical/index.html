@@ -4,11 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#005eb8">
+  <meta name="theme-color" content="#005EB8">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="description" content="Emergency Medical ID. Details are stored only in this card's QR code.">
   <title>Medical ID</title>
   <link rel="manifest" href="manifest.json">
+  <link rel="preload" href="fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="medical.css">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
 </head>
@@ -17,8 +18,8 @@
     <div class="topbar-inner">
       <span class="mark" aria-hidden="true">
         <svg viewBox="0 0 24 24" focusable="false">
-          <rect x="10" y="3" width="4" height="18" rx="0.6"/>
-          <rect x="3" y="10" width="18" height="4" rx="0.6"/>
+          <rect x="10" y="3" width="4" height="18" rx="0.8"/>
+          <rect x="3" y="10" width="18" height="4" rx="0.8"/>
         </svg>
       </span>
       <div>
@@ -30,7 +31,7 @@
 
   <main id="app">
     <section id="emptyState" class="state-card" hidden>
-      <span class="state-icon" aria-hidden="true">
+      <span class="icon-tile" aria-hidden="true">
         <svg viewBox="0 0 24 24"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h11A2.5 2.5 0 0 1 20 7.5v9A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5v-9Z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8 9h8M8 12.5h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
       </span>
       <h2>Scan a Medical ID card</h2>
@@ -39,7 +40,7 @@
     </section>
 
     <section id="invalidState" class="state-card" hidden>
-      <span class="state-icon warn" aria-hidden="true">
+      <span class="icon-tile warn" aria-hidden="true">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 8v5.2M12 16.2h.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
       </span>
       <h2>This is not a Medical ID link</h2>
@@ -47,87 +48,119 @@
     </section>
 
     <article id="profile" hidden>
-      <p class="kicker">Patient</p>
-      <h2 id="personName" class="person-name">Name not listed</h2>
+      <section class="hero">
+        <p class="kicker">Patient</p>
+        <h2 id="personName" class="person-name">Name not listed</h2>
+        <p class="local-note">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="11" width="12" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8.5 11V8.4a3.5 3.5 0 0 1 7 0V11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          Stored locally via QR code • No server tracking
+        </p>
+      </section>
 
       <section class="alert" aria-labelledby="allergiesTitle">
         <div class="alert-head">
-          <span class="alert-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M12 3.8 21 20H3L12 3.8Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 9.2v5M12 16.8h.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-          </span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.8 21 20H3L12 3.8Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 9.2v5M12 16.8h.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
           <h3 id="allergiesTitle">Allergies</h3>
         </div>
-        <ul id="allergyList" class="alert-list"></ul>
-        <p id="allergyEmpty" class="missing">None listed on this card</p>
+        <p id="allergyText" class="alert-text">None listed on this card</p>
       </section>
 
-      <section class="ice-panel">
-        <p class="section-label">Emergency contact</p>
-        <p id="iceText" class="contact-text">Not listed on this card</p>
-        <a id="callBtn" class="call-btn" hidden>
+      <section class="ice-card">
+        <div class="ice-copy">
+          <p class="section-label">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 3.8h2.3l1.2 3.1-1.5 1.1a12.4 12.4 0 0 0 6.8 6.8l1.1-1.5 3.1 1.2v2.3c0 .9-.7 1.7-1.6 1.8C10.8 19.6 4.4 13.2 3.4 5.4c-.1-.9.7-1.6 1.6-1.6Z" fill="currentColor"/></svg>
+            Emergency contact
+          </p>
+          <p id="iceText" class="contact-text">Not listed on this card</p>
+        </div>
+        <a id="callBtn" class="call-pill" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 3.8h2.3l1.2 3.1-1.5 1.1a12.4 12.4 0 0 0 6.8 6.8l1.1-1.5 3.1 1.2v2.3c0 .9-.7 1.7-1.6 1.8C10.8 19.6 4.4 13.2 3.4 5.4c-.1-.9.7-1.6 1.6-1.6Z" fill="currentColor"/></svg>
-          <span id="callBtnLabel">Call emergency contact</span>
+          Call Now
         </a>
       </section>
 
-      <dl class="vitals">
-        <div>
-          <dt>Blood type</dt>
-          <dd id="bloodType">Not listed</dd>
+      <section class="vitals">
+        <div class="vital">
+          <p class="vital-label">
+            <svg class="drop" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c3.4 4.2 6 7.2 6 10.2A6 6 0 0 1 6 13.7C6 10.7 8.6 7.7 12 3.5Z" fill="currentColor"/></svg>
+            Blood type
+          </p>
+          <p id="bloodType" class="vital-value">Not listed</p>
         </div>
-        <div>
-          <dt>Date of birth</dt>
-          <dd id="dob">Not listed</dd>
+        <div class="vital">
+          <p class="vital-label">
+            <svg class="cal" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8 3.8v3.2M16 3.8v3.2M4 10h16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            Date of birth
+          </p>
+          <p id="dob" class="vital-value">Not listed</p>
         </div>
-      </dl>
-
-      <section class="panel">
-        <h3>Conditions</h3>
-        <ul id="conditionList" class="plain-list"></ul>
-        <p id="conditionEmpty" class="missing">None listed on this card</p>
       </section>
 
-      <section class="panel">
-        <h3>Medications</h3>
-        <ul id="medList" class="plain-list"></ul>
-        <p id="medEmpty" class="missing">None listed on this card</p>
+      <section class="detail">
+        <span class="icon-tile" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M7 4.5h7.2L19 9.3V19a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 6 19V6A1.5 1.5 0 0 1 7.5 4.5Z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M14 4.8V9h4.3M9 13h6M9 16.2h4.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        </span>
+        <div>
+          <h3>Conditions</h3>
+          <p id="conditionText">None listed on this card</p>
+        </div>
       </section>
 
-      <section class="panel">
-        <h3>GP / doctor</h3>
-        <p id="gpText" class="contact-text">Not listed on this card</p>
-        <a id="gpCallBtn" class="call-btn secondary" hidden>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 3.8h2.3l1.2 3.1-1.5 1.1a12.4 12.4 0 0 0 6.8 6.8l1.1-1.5 3.1 1.2v2.3c0 .9-.7 1.7-1.6 1.8C10.8 19.6 4.4 13.2 3.4 5.4c-.1-.9.7-1.6 1.6-1.6Z" fill="currentColor"/></svg>
-          <span id="gpCallLabel">Call GP</span>
-        </a>
+      <section class="detail">
+        <span class="icon-tile" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M9 3.8h6M10 3.8v5.1L6.4 16a3.4 3.4 0 0 0 3 5.2h5.2a3.4 3.4 0 0 0 3-5.2L14 8.9V3.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.2 14.2h7.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        </span>
+        <div>
+          <h3>Medications</h3>
+          <p id="medText">None listed on this card</p>
+        </div>
       </section>
 
-      <section class="card-wrap" aria-labelledby="cardTitle">
-        <h3 id="cardTitle">Printed card</h3>
+      <section class="detail">
+        <span class="icon-tile" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="10" r="2.4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M7.6 17.2c.9-1.8 2.4-2.7 4.4-2.7s3.5.9 4.4 2.7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        </span>
+        <div>
+          <h3>GP / Doctor</h3>
+          <p id="gpText">Not listed on this card</p>
+          <a id="gpCallBtn" class="gp-call" hidden>Call GP</a>
+        </div>
+      </section>
+
+      <section class="printed">
+        <div class="printed-head">
+          <h3>Printed Card</h3>
+          <span class="pill">PVC Mockup</span>
+        </div>
         <div class="id-card" role="img" aria-labelledby="cardName">
           <div class="id-card-top">
             <span class="id-card-mark" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><rect x="10" y="3" width="4" height="18" rx="0.6"/><rect x="3" y="10" width="18" height="4" rx="0.6"/></svg>
+              <svg viewBox="0 0 24 24"><rect x="10" y="3" width="4" height="18" rx="0.8"/><rect x="3" y="10" width="18" height="4" rx="0.8"/></svg>
             </span>
             <span>Medical ID</span>
-            <strong id="cardBlood">—</strong>
+            <span class="punch" aria-hidden="true"></span>
           </div>
-          <p id="cardName" class="id-card-name">Name not listed</p>
-          <dl class="id-card-grid">
-            <div><dt>Date of birth</dt><dd id="cardDob">Not listed</dd></div>
-            <div><dt>Allergies</dt><dd id="cardAllergies">None listed</dd></div>
-            <div><dt>Conditions</dt><dd id="cardConditions">None listed</dd></div>
-            <div><dt>Emergency</dt><dd id="cardIce">Not listed</dd></div>
-          </dl>
+          <div class="id-card-body">
+            <p id="cardName" class="id-card-name">Name not listed</p>
+            <dl class="id-card-grid">
+              <div><dt>Date of birth</dt><dd id="cardDob">Not listed</dd></div>
+              <div><dt>Allergies</dt><dd id="cardAllergies">None listed</dd></div>
+              <div><dt>Conditions</dt><dd id="cardConditions">None listed</dd></div>
+              <div><dt>Emergency</dt><dd id="cardIce">Not listed</dd></div>
+            </dl>
+            <span class="qr-badge">QR DATA</span>
+          </div>
         </div>
       </section>
     </article>
   </main>
 
   <footer class="foot">
-    <p class="emergency-note">In an emergency, call local emergency services first.</p>
-    <p class="privacy-note">This information is stored only in the card's QR code, not on any server.</p>
-    <p class="shop-link"><a href="https://adventureidlab.etsy.com" rel="noopener noreferrer">Get your own Medical ID card</a></p>
+    <div class="foot-note">
+      <p class="emergency-note">In an emergency, call local emergency services first.</p>
+      <p class="privacy-note">This information is stored only in the card’s QR code, not on any server.</p>
+    </div>
+    <a class="shop-btn" href="https://adventureidlab.etsy.com" rel="noopener noreferrer">Get your own Medical ID card →</a>
   </footer>
 
   <script src="format.js"></script>

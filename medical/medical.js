@@ -11,26 +11,12 @@
     $(id).textContent = value || fallback;
   }
 
-  function fillList(listId, emptyId, value) {
-    var list = $(listId);
-    var empty = $(emptyId);
+  function displayList(value, fallback) {
     var items = fmt.splitList(value);
-    list.innerHTML = '';
-    if (!items.length) {
-      list.hidden = true;
-      empty.hidden = false;
-      return;
-    }
-    empty.hidden = true;
-    list.hidden = false;
-    items.forEach(function (item) {
-      var li = document.createElement('li');
-      li.textContent = item;
-      list.appendChild(li);
-    });
+    return items.length ? items.join(', ') : fallback;
   }
 
-  function setCall(buttonId, labelId, text, label) {
+  function setCall(buttonId, text) {
     var btn = $(buttonId);
     var phone = fmt.extractPhone(text);
     if (!phone) {
@@ -40,15 +26,26 @@
     }
     btn.hidden = false;
     btn.href = 'tel:' + phone;
-    $(labelId).textContent = label + ' ' + phone;
+  }
+
+  function setGpCall(text) {
+    var btn = $('gpCallBtn');
+    var phone = fmt.extractPhone(text);
+    if (!phone) {
+      btn.hidden = true;
+      btn.removeAttribute('href');
+      return;
+    }
+    btn.hidden = false;
+    btn.href = 'tel:' + phone;
+    btn.textContent = 'Call ' + phone;
   }
 
   function drawCard(fields) {
     setText('cardName', fields.n, 'Name not listed');
-    setText('cardBlood', fields.bt, '—');
     setText('cardDob', fields.dob, 'Not listed');
-    setText('cardAllergies', fields.a || '', 'None listed');
-    setText('cardConditions', fields.c || '', 'None listed');
+    $('cardAllergies').textContent = displayList(fields.a, 'None listed');
+    $('cardConditions').textContent = displayList(fields.c, 'None listed');
     setText('cardIce', fields.ice, 'Not listed');
   }
 
@@ -63,13 +60,17 @@
     setText('personName', f.n, 'Name not listed');
     setText('bloodType', f.bt, 'Not listed');
     setText('dob', f.dob, 'Not listed');
-    fillList('allergyList', 'allergyEmpty', f.a);
-    fillList('conditionList', 'conditionEmpty', f.c);
-    fillList('medList', 'medEmpty', f.m);
+
+    var allergyText = displayList(f.a, '');
+    $('allergyText').textContent = allergyText || 'None listed on this card';
+    $('allergyText').classList.toggle('has-value', Boolean(allergyText));
+
+    $('conditionText').textContent = displayList(f.c, 'None listed on this card');
+    $('medText').textContent = displayList(f.m, 'None listed on this card');
     setText('iceText', f.ice, 'Not listed on this card');
     setText('gpText', f.gp, 'Not listed on this card');
-    setCall('callBtn', 'callBtnLabel', f.ice, 'Call');
-    setCall('gpCallBtn', 'gpCallLabel', f.gp, 'Call GP');
+    setCall('callBtn', f.ice);
+    setGpCall(f.gp);
     drawCard(f);
     document.title = (f.n ? f.n + ' · ' : '') + 'Medical ID';
   }
