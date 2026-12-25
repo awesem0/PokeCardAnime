@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>CustomCard · AdventureIDLab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Allerta+Stencil&family=Anton&family=Audiowide&family=Bebas+Neue&family=Black+Ops+One&family=Bungee&family=Caveat:wght@400;700&family=Cinzel:wght@400;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Dancing+Script:wght@400;700&family=EB+Garamond:ital,wght@0,500;0,700;1,500&family=Exo+2:ital,wght@0,500;0,700;1,500&family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Fredoka:wght@500;700&family=Great+Vibes&family=IBM+Plex+Mono:ital,wght@0,400;0,700;1,400&family=Inter:ital,wght@0,400;0,700;1,400&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,500;0,700;1,500&family=Manrope:wght@400;500;600;700;800&family=Merriweather:ital,wght@0,400;0,700;1,400&family=Montserrat:ital,wght@0,500;0,700;1,500&family=Nunito:ital,wght@0,500;0,800;1,500&family=Orbitron:wght@500;700&family=Oswald:wght@400;600&family=Pacifico&family=Pirata+One&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Poppins:ital,wght@0,500;0,700;1,500&family=Rajdhani:wght@500;700&family=Righteous&family=Roboto:ital,wght@0,400;0,700;1,400&family=Roboto+Mono:ital,wght@0,400;0,700;1,400&family=Sacramento&family=Satisfy&family=Share+Tech+Mono&family=Source+Code+Pro:ital,wght@0,500;0,700;1,500&family=Source+Sans+3:ital,wght@0,500;0,700;1,500&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Special+Elite&family=Stardos+Stencil:wght@400;700&family=Work+Sans:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="customcard.css">
+</head>
+<body>
+  <section id="landing" class="landing">
+    <header class="landing-nav">
+      <p class="eyebrow">AdventureIDLab</p>
+      <a href="https://adventureidlab.etsy.com" target="_blank" rel="noopener noreferrer">Etsy shop</a>
+    </header>
+    <div class="hero">
+      <div class="hero-copy">
+        <p class="kicker">Printed PVC · CR80</p>
+        <h1>Design a card that feels made for you.</h1>
+        <p class="lede">Build the front and back on your phone, then send the print files with your Etsy order.</p>
+        <div class="hero-actions">
+          <button type="button" id="startDesign" class="submit">Start designing</button>
+          <button type="button" id="browseTemplates" class="ghost">Browse templates</button>
+        </div>
+      </div>
+      <div class="hero-stage" aria-hidden="true">
+        <div class="hero-card hero-card-back"></div>
+        <canvas id="heroCanvas" class="hero-card" width="1011" height="638"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <div id="app" class="app" hidden>
+    <header class="topbar">
+      <button type="button" id="homeBtn" class="icon-btn" aria-label="Back to welcome">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/></svg>
+      </button>
+      <div class="brand">
+        <p class="eyebrow">CustomCard</p>
+        <h1 id="sideLabel">Front</h1>
+      </div>
+      <div class="side-tabs" role="tablist" aria-label="Card side">
+        <button type="button" id="tabFront" class="tab is-on" role="tab" aria-selected="true">Front</button>
+        <button type="button" id="tabBack" class="tab" role="tab" aria-selected="false">Back</button>
+        <button type="button" id="flipBtn" class="icon-btn" aria-label="Flip card">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h7a5 5 0 0 1 0 10H9"/><path d="M7 7 4 4m3 3L4 10"/><path d="M17 17H10a5 5 0 0 1 0-10h5"/><path d="m17 17 3 3m-3-3 3-3"/></svg>
+        </button>
+      </div>
+      <div class="top-actions">
+        <button type="button" id="undoBtn" class="icon-btn" aria-label="Undo">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 8H5V4"/><path d="M5 8a8 8 0 1 1-1 6"/></svg>
+        </button>
+        <button type="button" id="redoBtn" class="icon-btn" aria-label="Redo">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 8h4V4"/><path d="M19 8a8 8 0 1 0 1 6"/></svg>
+        </button>
+        <button type="button" id="orientBtn" class="chip-btn">Landscape</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="stage-wrap" aria-label="Card editor">
+        <div class="flip-scene" id="flipScene">
+          <div class="card-stage" id="cardStage">
+            <canvas id="cardCanvas" width="1011" height="638" aria-label="Card canvas"></canvas>
+            <div id="safeGuide" class="safe-guide" aria-hidden="true"></div>
+            <div id="handles" class="handles" hidden>
+              <span class="handle nw" data-h="nw"></span>
+              <span class="handle ne" data-h="ne"></span>
+              <span class="handle sw" data-h="sw"></span>
+              <span class="handle se" data-h="se"></span>
+              <span class="handle rot" data-h="rot"></span>
+            </div>
+          </div>
+        </div>
+        <p class="stage-hint" id="stageHint">Drag to move · Pinch to scale · Twist to rotate</p>
+      </section>
+    </main>
+
+    <nav class="toolbar" aria-label="Editor tools">
+      <button type="button" data-sheet="templates">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 9h8M8 13h5"/></svg>
+        <span>Templates</span>
+      </button>
+      <button type="button" data-sheet="add">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        <span>Add</span>
+      </button>
+      <button type="button" data-sheet="style">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 14 5l5 3-9 14H5z"/><path d="M12.5 8.5 16 11"/></svg>
+        <span>Style</span>
+      </button>
+      <button type="button" data-sheet="layers">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 4 8 4-8 4-8-4 8-4z"/><path d="m4 12 8 4 8-4"/><path d="m4 16 8 4 8-4"/></svg>
+        <span>Layers</span>
+      </button>
+      <button type="button" data-sheet="colour">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>
+        <span>Colour</span>
+      </button>
+      <button type="button" data-sheet="submit" class="submit-tab">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h12"/><path d="m13 6 6 6-6 6"/></svg>
+        <span>Submit</span>
+      </button>
+    </nav>
+  </div>
+
+  <div id="sheet" class="sheet" hidden>
+    <div class="sheet-card">
+      <div class="sheet-grab" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <h2 id="sheetTitle">Tools</h2>
+        <button type="button" id="closeSheet" class="icon-btn" aria-label="Close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <div id="sheetBody" class="sheet-body"></div>
+    </div>
+  </div>
+
+  <div id="tips" class="modal" hidden>
+    <div class="modal-card">
+      <p class="kicker">First visit</p>
+      <h2>A few gestures, then you are designing</h2>
+      <ol>
+        <li>Pick a template or start blank.</li>
+        <li>Use Front and Back, then Flip to preview.</li>
+        <li>Drag, pinch and twist. The dashed line is the 1.5 mm safe area.</li>
+        <li>Submit with your name, email and Etsy order number.</li>
+      </ol>
+      <button type="button" id="tipsDone" class="submit">Start designing</button>
+    </div>
+  </div>
+
+  <div id="confirmModal" class="modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <p class="kicker">Saved</p>
+      <h2 id="confirmTitle">Card submitted</h2>
+      <p>Thanks for designing your CustomCard.</p>
+      <p class="order-ref" id="orderRef"></p>
+      <p>Keep this reference with your Etsy order.</p>
+      <button type="button" id="copyRef" class="ghost">Copy code</button>
+      <a class="etsy" href="https://adventureidlab.etsy.com" target="_blank" rel="noopener noreferrer">Open Etsy shop</a>
+      <button type="button" id="closeModal" class="submit">Done</button>
+    </div>
+  </div>
+
+  <input id="photoInput" type="file" accept="image/png,image/jpeg,image/webp,image/heic,image/heif,.heic,.heif,.png,.jpg,.jpeg,.webp" hidden>
+  <input id="bgInput" type="file" accept="image/png,image/jpeg,image/webp,image/heic,image/heif,.heic,.heif,.png,.jpg,.jpeg,.webp" hidden>
+
+  <script src="codes.js"></script>
+  <script src="artifacts.js"></script>
+  <script src="templates.js"></script>
+  <script src="customcard.js"></script>
+</body>
+</html>
