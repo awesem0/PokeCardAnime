@@ -30,7 +30,7 @@
     });
   }
 
-  function setCall(buttonId, text, label) {
+  function setCall(buttonId, labelId, text, label) {
     var btn = $(buttonId);
     var phone = fmt.extractPhone(text);
     if (!phone) {
@@ -40,22 +40,16 @@
     }
     btn.hidden = false;
     btn.href = 'tel:' + phone;
-    btn.textContent = label + ' ' + phone;
+    $(labelId).textContent = label + ' ' + phone;
   }
 
-  function showCard(cardId) {
-    var figure = $('cardFigure');
-    var img = $('cardImage');
-    var safe = fmt.safeCardId(cardId);
-    if (!safe) {
-      figure.hidden = true;
-      img.removeAttribute('src');
-      return;
-    }
-    img.onload = function () { figure.hidden = false; };
-    img.onerror = function () { figure.hidden = true; };
-    img.src = 'cards/' + safe + '.png';
-    img.alt = 'Medical ID card ' + safe;
+  function drawCard(fields) {
+    setText('cardName', fields.n, 'Name not listed');
+    setText('cardBlood', fields.bt, '—');
+    setText('cardDob', fields.dob, 'Not listed');
+    setText('cardAllergies', fields.a || '', 'None listed');
+    setText('cardConditions', fields.c || '', 'None listed');
+    setText('cardIce', fields.ice, 'Not listed');
   }
 
   function render() {
@@ -74,9 +68,9 @@
     fillList('medList', 'medEmpty', f.m);
     setText('iceText', f.ice, 'Not listed on this card');
     setText('gpText', f.gp, 'Not listed on this card');
-    setCall('callBtn', f.ice, 'Call');
-    setCall('gpCallBtn', f.gp, 'Call GP');
-    showCard(f.card);
+    setCall('callBtn', 'callBtnLabel', f.ice, 'Call');
+    setCall('gpCallBtn', 'gpCallLabel', f.gp, 'Call GP');
+    drawCard(f);
     document.title = (f.n ? f.n + ' · ' : '') + 'Medical ID';
   }
 
