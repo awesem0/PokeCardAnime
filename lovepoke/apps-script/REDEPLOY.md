@@ -24,6 +24,18 @@ After that, a LovePoke Gold submit writes a `LovePoke Gold` sheet tab, saves the
 
 Until this redeploy, the preview page can still save the cropped photo through the current endpoint. The original photo, the extra Gold fields, and the short order code will not be available.
 
+## Faster LovePoke Gold submit
+
+The designer now sends the cropped PNG and the original photo as base64 (`imageBase64` and `originalImageBase64`) instead of JSON arrays of signed bytes. The images themselves stay the same print-quality files. The Apps Script change accepts both the new base64 fields and the old byte arrays, so CustomCard and any cached older page keep working.
+
+Redeploy the LovePoke Gold web app after updating `Code.gs`:
+
+1. Open the Apps Script project whose web app URL is `https://script.google.com/macros/s/AKfycbzYJPT6YLTYpMx0O9-T8BaDNQHFBZUw581jJrI7U9XzbuYlKYTipnpf8PQT8frRo2Bp/exec`.
+2. Replace `Code.gs` with this folder's `Code.gs`. Keep the existing `SPREADSHEET_ID` and `DRIVE_FOLDER_ID` values.
+3. **Deploy → Manage deployments**, edit the existing web app, set **Version** to **New version**, and deploy.
+
+The `/exec` URL stays the same. Deploy this script **before** or **together with** the GitHub Pages update. If the new page goes live first, it will post base64 to a script that still expects byte arrays, and the photos will not be saved.
+
 ## 60-day cleanup
 
 `cleanupOldLovePokeOrders` deletes LovePoke Gold sheet rows older than 60 days and moves that row's crop and original photos to Drive trash. It only reads the `LovePoke Gold` sheet, and it only trashes a Drive file when the file name starts with that row's order code and the file description is `LovePoke Gold order photo`. It does not touch PokéCard or PokéAnime rows or photos.

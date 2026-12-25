@@ -1,8 +1,11 @@
 /**
  * LovePoke Gold + existing PokeCardAnime order endpoint.
  *
- * Paste this over the CURRENT Apps Script that serves:
- * https://script.google.com/macros/s/AKfycbxeSJPSXAuVuCs6Ar1GXo1JPdRNmAzmj_fZu9mKaf1_ZrQQ6NbzVHc86VwgWqLuMmgo/exec
+ * Paste this over the CURRENT Apps Script that serves LovePoke Gold:
+ * https://script.google.com/macros/s/AKfycbzYJPT6YLTYpMx0O9-T8BaDNQHFBZUw581jJrI7U9XzbuYlKYTipnpf8PQT8frRo2Bp/exec
+ *
+ * Image payloads may arrive as base64 (`imageBase64`, `originalImageBase64`)
+ * or as the older signed byte arrays (`imageBytes`, `originalImageBytes`).
  *
  * Before the first LovePoke Gold order, set the two IDs below to the SAME
  * spreadsheet and Drive folder the current script already uses. Leave them
@@ -51,9 +54,7 @@ function doPost(e) {
 
 function saveAnimeOrder_(data) {
   var photoUrl = "";
-  if (data.imageBytes && data.imageBytes.length) {
-    photoUrl = saveImage_(data.imageBytes, data.mimeType || "image/png", data.filename || "photo.png");
-  }
+  photoUrl = savePayloadImage_(data, "imageBytes", "imageBase64", data.mimeType || "image/png", data.filename || "photo.png");
   var sheet = sheetByName_("Form Responses Anime", ANIME_HEADERS);
   sheet.appendRow([
     new Date(),
@@ -96,16 +97,14 @@ function saveLovePokeGoldLocked_(data) {
   var orderRef = uniqueOrderRef_(sheet, isTest);
   var cropUrl = "";
   var originalUrl = "";
-  if (data.imageBytes && data.imageBytes.length) {
-    cropUrl = saveImage_(data.imageBytes, data.mimeType || "image/png", orderRef + " crop.png");
-  }
-  if (data.originalImageBytes && data.originalImageBytes.length) {
-    originalUrl = saveImage_(
-      data.originalImageBytes,
-      data.originalMimeType || "image/jpeg",
-      orderRef + " original.jpg"
-    );
-  }
+  cropUrl = savePayloadImage_(data, "imageBytes", "imageBase64", data.mimeType || "image/png", orderRef + " crop.png");
+  originalUrl = savePayloadImage_(
+    data,
+    "originalImageBytes",
+    "originalImageBase64",
+    data.originalMimeType || "image/jpeg",
+    orderRef + " original.jpg"
+  );
   var crop = data.crop || {};
   sheet.appendRow([
     new Date(),
@@ -168,6 +167,16 @@ function uniqueOrderRef_(sheet, isTest) {
   throw new Error("Could not allocate a unique order reference");
 }
 
+function savePayloadImage_(data, bytesKey, base64Key, mimeType, filename) {
+  if (data[base64Key]) {
+    return saveBlob_(Utilities.newBlob(Utilities.base64Decode(data[base64Key]), mimeType, filename), filename);
+  }
+  if (data[bytesKey] && data[bytesKey].length) {
+    return saveImage_(data[bytesKey], mimeType, filename);
+  }
+  return "";
+}
+
 function saveImage_(signedBytes, mimeType, filename) {
   var bytes = [];
   for (var i = 0; i < signedBytes.length; i++) {
@@ -175,6 +184,10 @@ function saveImage_(signedBytes, mimeType, filename) {
     bytes.push(v < 0 ? v + 256 : v);
   }
   var blob = Utilities.newBlob(bytes, mimeType, filename);
+  return saveBlob_(blob, filename);
+}
+
+function saveBlob_(blob, filename) {
   var file = driveFolder_().createFile(blob);
   if (/^(TEST-)?[A-HJ-NP-Z][0-9]{4} (crop|original)\./.test(filename)) {
     file.setDescription("LovePoke Gold order photo");
