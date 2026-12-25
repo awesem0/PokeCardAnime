@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#b00020">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="description" content="AdventureIDLab Medical ID. Details are stored only in this link, never on a server.">
+  <title>Medical ID</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="medical.css">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+</head>
+<body>
+  <header class="hero">
+    <p class="brand">AdventureIDLab</p>
+    <h1>MEDICAL ID</h1>
+    <p class="privacy">Details live only in this link. Nothing is stored on a server.</p>
+  </header>
+
+  <main id="app">
+    <section id="emptyState" class="notice" hidden>
+      <h2>Scan a Medical ID card</h2>
+      <p>Open the QR code printed on an AdventureIDLab Medical ID card. This page reads the details from the link itself, including the part after <strong>#</strong>.</p>
+      <p>If a phone has no internet, the scanner preview can still show that link text.</p>
+    </section>
+
+    <section id="invalidState" class="notice" hidden>
+      <h2>This is not a Medical ID link</h2>
+      <p>The address should contain <strong>#MEDICAL-ID~</strong> followed by the card details. Check that the full QR link was opened.</p>
+    </section>
+
+    <article id="profile" hidden>
+      <p class="kicker">Card holder</p>
+      <h2 id="personName" class="person-name">Name not listed</h2>
+
+      <section class="allergies" aria-labelledby="allergiesTitle">
+        <h3 id="allergiesTitle">ALLERGIES</h3>
+        <ul id="allergyList" class="chip-list"></ul>
+        <p id="allergyEmpty" class="missing">Not listed on this card</p>
+      </section>
+
+      <dl class="facts">
+        <div>
+          <dt>Blood type</dt>
+          <dd id="bloodType">Not listed</dd>
+        </div>
+        <div>
+          <dt>Date of birth</dt>
+          <dd id="dob">Not listed</dd>
+        </div>
+      </dl>
+
+      <section class="block">
+        <h3>Conditions</h3>
+        <ul id="conditionList" class="chip-list"></ul>
+        <p id="conditionEmpty" class="missing">Not listed on this card</p>
+      </section>
+
+      <section class="block">
+        <h3>Medications</h3>
+        <ul id="medList" class="chip-list"></ul>
+        <p id="medEmpty" class="missing">Not listed on this card</p>
+      </section>
+
+      <section class="block">
+        <h3>Emergency contact</h3>
+        <p id="iceText" class="contact-text">Not listed on this card</p>
+        <a id="callBtn" class="call-btn" hidden>Call emergency contact</a>
+      </section>
+
+      <section class="block">
+        <h3>GP / doctor</h3>
+        <p id="gpText" class="contact-text">Not listed on this card</p>
+        <a id="gpCallBtn" class="call-btn secondary" hidden>Call GP</a>
+      </section>
+
+      <figure id="cardFigure" class="card-figure" hidden>
+        <img id="cardImage" alt="Medical ID card purchased by this holder">
+        <figcaption>Card on file for this ID</figcaption>
+      </figure>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <p>In an emergency, call local emergency services first.</p>
+  </footer>
+
+  <script src="format.js"></script>
+  <script src="medical.js"></script>
+</body>
+</html>

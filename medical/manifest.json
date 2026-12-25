@@ -1,0 +1,17 @@
+{
+  "name": "AdventureIDLab Medical ID",
+  "short_name": "Medical ID",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f6f1f2",
+  "theme_color": "#b00020",
+  "description": "Offline-friendly Medical ID profile. Details stay in the link fragment.",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

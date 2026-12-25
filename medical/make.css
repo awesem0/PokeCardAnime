@@ -1,0 +1,47 @@
+.maker label {
+  display: block;
+  margin: 0 0 0.75rem;
+  font-weight: 700;
+}
+
+.maker input, .maker textarea {
+  display: block;
+  width: 100%;
+  margin-top: 0.3rem;
+  padding: 0.7rem 0.75rem;
+  border: 2px solid #d7b8be;
+  border-radius: 10px;
+  font: inherit;
+}
+
+.maker button.call-btn, .maker a.call-btn {
+  width: 100%;
+  border: 0;
+  cursor: pointer;
+}
+
+.result { text-align: center; }
+
+#qrCanvas {
+  width: min(320px, 100%);
+  height: auto;
+  background: #fff;
+  image-rendering: pixelated;
+}
+
+.url-label {
+  text-align: left;
+  font-weight: 800;
+  margin: 0.8rem 0 0.3rem;
+}
+
+#profileUrl {
+  text-align: left;
+  resize: vertical;
+}
+
+.actions {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0.8rem 0 0;
+}
