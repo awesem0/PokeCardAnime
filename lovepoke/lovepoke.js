@@ -841,11 +841,49 @@
     document.documentElement.style.setProperty("--app-height", window.innerHeight + "px");
   }
 
+  function bindDoubleTapGuard() {
+    const DOUBLE_TAP_MS = 350;
+    const DOUBLE_TAP_PX = 44;
+    let lastTap = { t: 0, x: 0, y: 0 };
+
+    function tapPoint(event) {
+      const touch = event.changedTouches && event.changedTouches[0];
+      if (!touch) return null;
+      return { x: touch.clientX, y: touch.clientY };
+    }
+
+    function isDoubleTap(event) {
+      const point = tapPoint(event);
+      if (!point) return false;
+      const dt = Date.now() - lastTap.t;
+      const dist = Math.hypot(point.x - lastTap.x, point.y - lastTap.y);
+      return dt > 0 && dt <= DOUBLE_TAP_MS && dist <= DOUBLE_TAP_PX;
+    }
+
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length === 1 && isDoubleTap(event)) event.preventDefault();
+    }, { passive: false });
+
+    document.addEventListener("touchend", (event) => {
+      const point = tapPoint(event);
+      if (!point) return;
+      if (event.touches.length === 0 && isDoubleTap(event)) event.preventDefault();
+      lastTap = { t: Date.now(), x: point.x, y: point.y };
+    }, { passive: false });
+
+    document.addEventListener("dblclick", (event) => {
+      event.preventDefault();
+    });
+  }
+
   function bindCanvas() {
     const blockPageGesture = (event) => event.preventDefault();
     canvas.addEventListener("gesturestart", blockPageGesture);
     canvas.addEventListener("gesturechange", blockPageGesture);
+    canvas.addEventListener("gestureend", blockPageGesture);
     document.querySelector(".preview-pane").addEventListener("gesturestart", blockPageGesture);
+    document.querySelector(".preview-pane").addEventListener("gesturechange", blockPageGesture);
+    document.querySelector(".preview-pane").addEventListener("gestureend", blockPageGesture);
     canvas.addEventListener("pointerdown", (event) => {
       hideCropHint(false);
       try { canvas.setPointerCapture(event.pointerId); } catch (err) {}
@@ -900,6 +938,7 @@
   }
 
   async function init() {
+    bindDoubleTapGuard();
     fitMobileViewport();
     window.addEventListener("resize", fitMobileViewport);
     window.addEventListener("orientationchange", fitMobileViewport);
