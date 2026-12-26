@@ -507,16 +507,24 @@
     return canvasToBlob(out, "image/png");
   }
 
-  async function blobToSignedBytes(blob) {
-    const buffer = await blob.arrayBuffer();
-    return Array.from(new Int8Array(buffer));
+  function blobToBase64(blob) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const result = String(reader.result || "");
+        const comma = result.indexOf(",");
+        resolve(comma >= 0 ? result.slice(comma + 1) : result);
+      };
+      reader.onerror = () => reject(reader.error || new Error("Could not encode photo"));
+      reader.readAsDataURL(blob);
+    });
   }
 
   function makeOrderRef(isTest) {
     return isTest ? "TEST" : "";
   }
 
-  function buildPayload(orderRef, cropBytes, originalBytes, filenameBase) {
+  function buildPayload(orderRef, cropBase64, originalBase64, filenameBase) {
     const fields = {
       productType: "LovePoke Gold",
       cardStyle: "master_gold",
@@ -547,10 +555,10 @@
       message: JSON.stringify(fields),
       backMessage: state.text.message,
       hp: state.text.hp,
-      imageBytes: cropBytes,
+      imageBase64: cropBase64,
       mimeType: "image/png",
       filename: `${filenameBase} crop.png`,
-      originalImageBytes: originalBytes,
+      originalImageBase64: originalBase64,
       originalMimeType: state.originalBlob ? state.originalMime || "image/jpeg" : "image/png",
       originalFilename: `${filenameBase} original.${state.originalMime === "image/png" ? "png" : "jpg"}`,
       ...fields
@@ -669,15 +677,8 @@
     });
   }
 
-  const SUBMIT_WAIT_LINES = [
-    "Uploading your photo…",
-    "Working on your card…",
-    "Nearly there…",
-    "Hang tight, almost done…"
-  ];
-
   function startSubmitWait(status) {
-    let index = 0;
+    let line = "Preparing photos…";
     const paint = () => {
       status.textContent = "";
       const wrap = document.createElement("span");
@@ -686,17 +687,18 @@
       spinner.className = "submit-spinner";
       spinner.setAttribute("aria-hidden", "true");
       const label = document.createElement("span");
-      label.textContent = SUBMIT_WAIT_LINES[index];
+      label.textContent = line;
       wrap.append(spinner, label);
       status.appendChild(wrap);
     };
     paint();
-    const timer = setInterval(() => {
-      if (index < SUBMIT_WAIT_LINES.length - 1) index += 1;
-      else index = index === SUBMIT_WAIT_LINES.length - 1 ? SUBMIT_WAIT_LINES.length - 2 : SUBMIT_WAIT_LINES.length - 1;
-      paint();
-    }, 10000);
-    return () => clearInterval(timer);
+    return {
+      set(text) {
+        line = text;
+        paint();
+      },
+      stop() {}
+    };
   }
 
   async function submitOrder() {
@@ -708,30 +710,33 @@
       return;
     }
     btn.disabled = true;
-    const stopWait = startSubmitWait(status);
+    const wait = startSubmitWait(status);
     const params = new URLSearchParams(location.search);
     const isTest = params.get("test") === "1" || /test/i.test(state.text.title);
     const testFlag = makeOrderRef(isTest);
     try {
       if (!state.originalBlob) throw new Error("Photo copy missing");
+      wait.set("Preparing photos…");
       const cropBlob = await exportCropBlob();
       if (!cropBlob) throw new Error("Crop export failed");
-      const cropBytes = await blobToSignedBytes(cropBlob);
-      const originalBytes = await blobToSignedBytes(state.originalBlob);
+      const cropBase64 = await blobToBase64(cropBlob);
+      const originalBase64 = await blobToBase64(state.originalBlob);
       const filenameBase = `${testFlag ? "TEST " : ""}LovePoke Gold`;
-      const payload = buildPayload("", cropBytes, originalBytes, filenameBase);
+      const payload = buildPayload("", cropBase64, originalBase64, filenameBase);
       payload.testOrder = Boolean(testFlag);
       payload.orderRef = "";
+      wait.set("Uploading and saving your order…");
       const response = await fetch(SCRIPT_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(payload)
       });
+      wait.set("Finishing your confirmation…");
       const result = await response.json();
       if (result.status !== "success") {
         throw new Error(result.message || "Submit failed");
       }
-      stopWait();
+      wait.stop();
       const shownRef = result.orderRef;
       if (!shownRef) {
         status.textContent = "Saved. The short order code needs the Apps Script redeploy before it can be shown.";
@@ -745,10 +750,10 @@
         : "Saved. Use the order reference in your Etsy message.";
       window.__lastSubmit = { orderRef: shownRef, result, payloadSummary: { filename: payload.filename, productType: payload.productType } };
     } catch (err) {
-      stopWait();
+      wait.stop();
       status.textContent = "Please re-select your photo and try again";
     } finally {
-      stopWait();
+      wait.stop();
       btn.disabled = false;
     }
   }
