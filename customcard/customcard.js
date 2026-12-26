@@ -1076,20 +1076,21 @@
     return canvasToBlob(out);
   }
 
-  async function blobToSignedBytes(blob) {
-    const buffer = await blob.arrayBuffer();
-    return Array.from(new Int8Array(buffer));
+  function blobToBase64(blob) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const result = String(reader.result || "");
+        const comma = result.indexOf(",");
+        resolve(comma >= 0 ? result.slice(comma + 1) : result);
+      };
+      reader.onerror = () => reject(reader.error || new Error("Could not encode card"));
+      reader.readAsDataURL(blob);
+    });
   }
 
-  const SUBMIT_WAIT_LINES = [
-    "Uploading your card…",
-    "Saving front and back…",
-    "Nearly there…",
-    "Hang tight, almost done…"
-  ];
-
   function startSubmitWait(status) {
-    let index = 0;
+    let line = "Preparing print files…";
     const paint = () => {
       status.textContent = "";
       const wrap = document.createElement("span");
@@ -1098,16 +1099,18 @@
       spinner.className = "submit-spinner";
       spinner.setAttribute("aria-hidden", "true");
       const label = document.createElement("span");
-      label.textContent = SUBMIT_WAIT_LINES[index];
+      label.textContent = line;
       wrap.append(spinner, label);
       status.appendChild(wrap);
     };
     paint();
-    const timer = setInterval(() => {
-      index = Math.min(SUBMIT_WAIT_LINES.length - 1, index + 1);
-      paint();
-    }, 10000);
-    return () => clearInterval(timer);
+    return {
+      set(text) {
+        line = text;
+        paint();
+      },
+      stop() {}
+    };
   }
 
   async function submitOrder() {
@@ -1123,14 +1126,15 @@
       return;
     }
     btn.disabled = true;
-    const stopWait = startSubmitWait(status);
+    const wait = startSubmitWait(status);
     const params = new URLSearchParams(location.search);
     const isTest = params.get("test") === "1";
     try {
+      wait.set("Preparing print files…");
       const frontBlob = await exportSide("front");
       const backBlob = await exportSide("back");
-      const frontBytes = await blobToSignedBytes(frontBlob);
-      const backBytes = await blobToSignedBytes(backBlob);
+      const frontBase64 = await blobToBase64(frontBlob);
+      const backBase64 = await blobToBase64(backBlob);
       const size = cardSize();
       const designJson = JSON.stringify({
         productType: "CustomCard",
@@ -1168,33 +1172,35 @@
         orientation: state.orientation,
         testOrder: isTest,
         crop: { width: size.w, height: size.h },
-        imageBytes: frontBytes,
+        imageBase64: frontBase64,
         mimeType: "image/png",
         filename: `${isTest ? "TEST " : ""}front.png`,
-        originalImageBytes: backBytes,
+        originalImageBase64: backBase64,
         originalMimeType: "image/png",
         originalFilename: `${isTest ? "TEST " : ""}back.png`
       };
       const endpoint = window.CUSTOMCARD_SCRIPT_URL || SCRIPT_URL;
       const fetcher = window.__customCardMockFetch || fetch;
+      wait.set("Uploading and saving your order…");
       const response = await fetcher(endpoint, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(payload)
       });
+      wait.set("Finishing your confirmation…");
       const result = await response.json();
       if (result.status !== "success") throw new Error(result.message || "Submit failed");
-      stopWait();
+      wait.stop();
       const shownRef = result.orderRef || result.sceneUrl || "";
       document.getElementById("orderRef").textContent = shownRef;
       document.getElementById("confirmModal").hidden = false;
       status.textContent = "Saved. Keep the order reference with your Etsy order.";
       window.__lastSubmit = { result, payloadSummary: { filename: payload.filename, productType: payload.productType, testOrder: payload.testOrder, width: size.w, height: size.h } };
     } catch (err) {
-      stopWait();
+      wait.stop();
       status.textContent = "Please try submitting again.";
     } finally {
-      stopWait();
+      wait.stop();
       btn.disabled = false;
     }
   }

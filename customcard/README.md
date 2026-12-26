@@ -10,6 +10,8 @@ The page is static HTML and JavaScript on GitHub Pages. Submit reuses the alread
 
 That script only takes the LovePoke two-image path when `cardStyle` is `master_gold`. CustomCard sends `productType: "CustomCard"` plus `cardStyle: "master_gold"` so both PNGs are stored. The live script still labels the sheet row and email as LovePoke Gold, and it saves the files as `{ref} crop.png` and `{ref} original.jpg` in the existing order Drive folder.
 
+Submit sends the front and back PNGs as base64 (`imageBase64` and `originalImageBase64`). The print files stay the same lossless PNGs. Redeploy the shared LovePoke Gold Apps Script so it accepts those base64 fields. The old signed byte-array format remains accepted. The `/exec` URL does not change.
+
 ## Print spec
 
 - CR80 card
